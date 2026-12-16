@@ -14,6 +14,14 @@ Built as a project for the **CIF205 Web Design and Programming** course.
 - **Notifications:** when a user acts, the admin gets a toast notification (the page polls `/Bildirimler/Yeni` every 10 seconds with `fetch`).
 - **Business rules:** profit = sale price minus purchase price (calculated, not stored); a sale marks the car as sold and deleting it puts the car back in stock; cars or customers with sales cannot be deleted; duplicate plates or phone numbers are rejected; at least one admin must always exist.
 
+## Screenshots
+
+Home page (hero, featured cars, brands) and a car detail page, as served by the running app (guest view).
+
+![Home page](docs/screenshots/ana-sayfa.png)
+
+![Car detail page](docs/screenshots/arac-detay.png)
+
 ## Tech stack
 
 | Layer | Technology |
@@ -33,6 +41,8 @@ git clone https://github.com/ahmetevcii/vmotors.git
 cd vmotors
 dotnet run
 ```
+
+Or open the folder in **Visual Studio 2022+** and press **Run** (the `VMotors` profile starts the site on port 5080).
 
 Open <http://localhost:5080>. On first run the SQLite database (`vmotors.db`) is created and filled with sample data (28 cars). To reset it, stop the app, delete `vmotors.db` and run again.
 
