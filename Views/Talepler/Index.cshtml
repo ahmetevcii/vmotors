@@ -1,0 +1,160 @@
+@model List<Talep>
+@{
+    ViewData["Title"] = "Talepler";
+    var seciliDurum = ViewBag.Durum as TalepDurumu?;
+    // 12. hafta: her durumdan kaç talep olduğu (TaleplerController.TalepOzetiAsync, Count ile)
+    var ozet = ViewBag.Ozet as TalepOzetiViewModel ?? new TalepOzetiViewModel();
+}
+
+<!-- ADMIN: kullanıcılardan gelen talepleri listeleme, yanıtlama (güncelleme) ve silme -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Talepler</h1>
+        <p class="text-muted mb-0">Kullanıcıların test sürüşü, satın alma ve fiyat teklifi başvuruları &middot; @Model.Count kayıt</p>
+    </div>
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-12 col-lg">
+            <!-- Durum filtresi: bağlantılar GET ile ?durum=... gönderir; yanlarında o durumdaki talep sayısı -->
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-sm @(seciliDurum == null ? "btn-dark" : "btn-outline-dark")">Tümü<span class="badge rounded-pill vm-durum-sayi @(seciliDurum == null ? "text-bg-dark" : "text-bg-secondary")">@ozet.Toplam</span></a>
+                @foreach (var durum in Enum.GetValues<TalepDurumu>())
+                {
+                    <a asp-action="Index" asp-route-durum="@durum" class="btn btn-sm @(seciliDurum == durum ? "btn-dark" : "btn-outline-dark")">@durum.GorunenAd()<span class="badge rounded-pill vm-durum-sayi @(seciliDurum == durum ? "text-bg-dark" : "text-bg-secondary")">@ozet.Sayi(durum)</span></a>
+                }
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <!-- Sayfa yenilenmeden tabloda arama (site.js) -->
+            <input type="search" class="form-control js-hizli-ara" data-hedef="#talepTablosu" placeholder="Tabloda hızlı ara (kullanıcı, araç...)" aria-label="Tabloda hızlı ara" />
+        </div>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bu filtreye uygun talep bulunamadı.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="talepTablosu">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Kullanıcı</th>
+                        <th>Araç</th>
+                        <th>Talep</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var talep in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Bicim.Tarih(talep.OlusturmaTarihi)</td>
+                            <td>
+                                <span class="fw-semibold">@talep.Kullanici?.AdSoyad</span>
+                                <div class="small text-muted">@talep.Kullanici?.Email</div>
+                                <div class="small text-muted">@talep.Kullanici?.Telefon</div>
+                            </td>
+                            <td>
+                                <a asp-controller="Araclar" asp-action="Detay" asp-route-id="@talep.AracId" class="text-decoration-none">@talep.Arac?.Baslik</a>
+                                @if (talep.Arac != null)
+                                {
+                                    <div><span class="badge @Bicim.RozetSinifi(talep.Arac.Durum)">@talep.Arac.Durum.GorunenAd()</span></div>
+                                }
+                            </td>
+                            <td>
+                                <span class="fw-semibold">@talep.TalepTipi</span>
+                                @if (talep.IstenenTarih.HasValue)
+                                {
+                                    <div class="small text-muted">İstenen tarih: @Bicim.Tarih(talep.IstenenTarih)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(talep.Mesaj))
+                                {
+                                    <div class="small vm-mesaj">"@talep.Mesaj"</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @Bicim.RozetSinifi(talep.Durum)">@talep.Durum.GorunenAd()</span>
+                                @if (!string.IsNullOrEmpty(talep.AdminNotu))
+                                {
+                                    <div class="small text-muted vm-mesaj mt-1">Not: @talep.AdminNotu</div>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap vm-islem-butonlari">
+                                @if (talep.Durum != TalepDurumu.Iptal)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-primary js-yanitla"
+                                            data-id="@talep.Id"
+                                            data-ozet="@talep.Kullanici?.AdSoyad - @talep.Arac?.Baslik (@talep.TalepTipi)"
+                                            data-mesaj="@talep.Mesaj"
+                                            data-durum="@(talep.Durum == TalepDurumu.Beklemede ? TalepDurumu.Onaylandi : talep.Durum)"
+                                            data-not="@talep.AdminNotu">Yanıtla</button>
+                                }
+                                @if (talep.Durum == TalepDurumu.Onaylandi && talep.TalepTipi == Sabitler.SatinAlma && talep.Arac != null && talep.Arac.Durum != AracDurumu.Satildi)
+                                {
+                                    @* POST: talebi açan kullanıcı müşteri listesinde yoksa kaydı açılır, sonra satış formuna gidilir *@
+                                    <form asp-action="SatisaCevir" asp-route-id="@talep.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Satışa Çevir</button>
+                                    </form>
+                                }
+                                <button type="button" class="btn btn-sm btn-outline-danger js-sil"
+                                        data-sil-url="@Url.Action("Sil", new { id = talep.Id })"
+                                        data-sil-ad="@talep.Kullanici?.AdSoyad - @talep.TalepTipi talebi">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                    <tr class="js-sonuc-yok d-none">
+                        <td colspan="6" class="text-center text-muted py-4">Aramanıza uygun satır yok.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- YANITLAMA PENCERESİ: bütün satırlar bu tek modalı kullanır, içeriğini site.js doldurur -->
+<div class="modal fade" id="yanitModal" tabindex="-1" aria-labelledby="yanitModalBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="Yanitla" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="yanitModalBaslik">Talebi Yanıtla</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="yanitId" />
+
+                    <p class="fw-semibold mb-1" id="yanitOzet"></p>
+                    <p class="small text-muted vm-mesaj" id="yanitMesaj"></p>
+
+                    <div class="mb-3">
+                        <label for="yanitDurum" class="form-label">Karar</label>
+                        <select name="durum" id="yanitDurum" class="form-select" required>
+                            <option value="@TalepDurumu.Onaylandi">Onayla</option>
+                            <option value="@TalepDurumu.Reddedildi">Reddet</option>
+                            <option value="@TalepDurumu.Beklemede">Beklemeye al</option>
+                        </select>
+                        <div class="form-text">Satın alma talebi onaylanırsa araç otomatik olarak "Rezerve" yapılır.</div>
+                    </div>
+
+                    <div>
+                        <label for="yanitNot" class="form-label">Kullanıcıya Not</label>
+                        <textarea name="adminNotu" id="yanitNot" class="form-control js-sayac" rows="3" maxlength="500" placeholder="Örn. Cumartesi 14:00 için randevunuz oluşturuldu."></textarea>
+                        <div class="form-text"><span class="js-sayac-deger">0</span> / 500 karakter</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary">Yanıtı Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

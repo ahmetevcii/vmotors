@@ -1,0 +1,89 @@
+@model SatisListeViewModel
+@{
+    ViewData["Title"] = "Satışlar";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Satışlar</h1>
+        <p class="text-muted mb-0">@Model.Satislar.Count kayıt</p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Satış</a>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="arama" class="form-label small mb-1">Ara</label>
+            <input type="search" id="arama" name="arama" value="@Model.Arama" class="form-control" placeholder="Araç veya müşteri adı" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="baslangic" class="form-label small mb-1">Başlangıç</label>
+            <input type="date" id="baslangic" name="baslangic" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="bitis" class="form-label small mb-1">Bitiş</label>
+            <input type="date" id="bitis" name="bitis" value="@(Model.Bitis?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark flex-fill">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Filtreleri temizle">Temizle</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Satislar.Count == 0)
+{
+    <div class="alert alert-info">Satış kaydı bulunamadı.</div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Araç</th>
+                        <th>Müşteri</th>
+                        <th>Ödeme</th>
+                        <th class="text-end">Alış</th>
+                        <th class="text-end">Satış Tutarı</th>
+                        <th class="text-end">Kâr</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var satis in Model.Satislar)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Bicim.Tarih(satis.SatisTarihi)</td>
+                            <td><a asp-controller="Araclar" asp-action="Detay" asp-route-id="@satis.AracId" class="text-decoration-none">@satis.Arac?.Baslik</a></td>
+                            <td><a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@satis.MusteriId" class="text-decoration-none">@satis.Musteri?.AdSoyad</a></td>
+                            <td>@satis.OdemeTipi</td>
+                            <td class="text-end text-nowrap">@Bicim.Para(satis.Arac?.AlisFiyati ?? 0)</td>
+                            <td class="text-end text-nowrap">@Bicim.Para(satis.SatisTutari)</td>
+                            <td class="text-end text-nowrap fw-semibold @(satis.Kar >= 0 ? "text-success" : "text-danger")">@Bicim.Para(satis.Kar)</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Detay" asp-route-id="@satis.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                <a asp-action="Duzenle" asp-route-id="@satis.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger js-sil"
+                                        data-sil-url="@Url.Action("Sil", new { id = satis.Id })"
+                                        data-sil-ad="@satis.Arac?.Baslik satışı">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <!-- Özet satırı: listelenen satışların toplamı -->
+                <tfoot>
+                    <tr class="table-light fw-bold">
+                        <td colspan="5">Toplam (@Model.Satislar.Count satış)</td>
+                        <td class="text-end text-nowrap">@Bicim.Para(Model.ToplamCiro)</td>
+                        <td class="text-end text-nowrap @(Model.ToplamKar >= 0 ? "text-success" : "text-danger")">@Bicim.Para(Model.ToplamKar)</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

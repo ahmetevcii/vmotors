@@ -1,0 +1,133 @@
+@model Arac
+@{
+    Layout = "_SiteLayout"; // sitenin herkese açık şablonu
+    ViewData["Title"] = Model.Baslik;
+    var bekleyenTalepVar = ViewBag.BekleyenTalepVar as bool? ?? false;
+    var kullaniciMi = User.IsInRole(Roller.Kullanici);
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+}
+
+<!-- KULLANICI DETAY EKRANI: alış fiyatı ve kâr burada gösterilmez -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Araç Galerisi</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Baslik</li>
+    </ol>
+</nav>
+
+<!-- BÜYÜK FOTOĞRAF: üzerinde araç adı, durumu ve fiyatı -->
+<div class="vm-detay-hero mb-3">
+    <partial name="_AracResmi" model="Model" />
+    <span class="badge @Bicim.RozetSinifi(Model.Durum) vm-kart-rozet">@Model.Durum.GorunenAd()</span>
+    <div class="vm-detay-yazi">
+        <div>
+            <h1 class="vm-detay-ad">@Model.Marka @Model.ModelAdi</h1>
+            <p class="mb-0">@Model.Yil model, @Model.Renk</p>
+        </div>
+        <div class="vm-detay-fiyat">@Bicim.Para(Model.SatisFiyati)</div>
+    </div>
+</div>
+
+<!-- TEKNİK BİLGİLER: her bilgi kendi kutusunda -->
+<div class="vm-bilgi-izgara mb-4">
+    <div class="vm-bilgi">
+        <i class="bi bi-calendar3" aria-hidden="true"></i>
+        <div><div class="vm-bilgi-etiket">Model Yılı</div><div class="vm-bilgi-deger">@Model.Yil</div></div>
+    </div>
+    <div class="vm-bilgi">
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        <div><div class="vm-bilgi-etiket">Kilometre</div><div class="vm-bilgi-deger">@Bicim.Sayi(Model.Kilometre) km</div></div>
+    </div>
+    <div class="vm-bilgi">
+        <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+        <div><div class="vm-bilgi-etiket">Yakıt Tipi</div><div class="vm-bilgi-deger">@Model.YakitTipi</div></div>
+    </div>
+    <div class="vm-bilgi">
+        <i class="bi bi-gear-wide-connected" aria-hidden="true"></i>
+        <div><div class="vm-bilgi-etiket">Vites Tipi</div><div class="vm-bilgi-deger">@Model.VitesTipi</div></div>
+    </div>
+    <div class="vm-bilgi">
+        <i class="bi bi-palette" aria-hidden="true"></i>
+        <div><div class="vm-bilgi-etiket">Renk</div><div class="vm-bilgi-deger">@Model.Renk</div></div>
+    </div>
+    <div class="vm-bilgi">
+        <i class="bi bi-card-text" aria-hidden="true"></i>
+        <div>
+            <div class="vm-bilgi-etiket">Plaka</div>
+            <div class="vm-bilgi-deger">
+                @if (Model.Plaka != null)
+                {
+                    <span class="vm-plaka"><span>@Model.Plaka</span></span>
+                }
+                else
+                {
+                    <span>-</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Araç Hakkında</div>
+            <div class="card-body">
+                <p class="vm-mesaj mb-0">@(Model.Aciklama ?? "Bu araç için açıklama girilmemiş.")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Bu Araçla İlgileniyorum</div>
+            <div class="card-body">
+                @if (Model.Durum == AracDurumu.Satildi)
+                {
+                    <div class="alert alert-secondary mb-0">Bu araç satılmıştır, talep oluşturulamaz.</div>
+                }
+                else if (!girisYapti)
+                {
+                    <!-- ZİYARETÇİ: butonlar kayıt sayfasına gider; kayıttan sonra doğrudan talep formu açılır -->
+                    <p class="text-muted">Talep oluşturmak için ücretsiz hesap açın. Kayıttan sonra bu aracın talep formuna dönersiniz.</p>
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = Sabitler.TestSurusu }) })" class="btn btn-primary">Test Sürüşü Talep Et</a>
+                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = Sabitler.SatinAlma }) })" class="btn btn-outline-primary">Satın Alma Talebi Oluştur</a>
+                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = "Fiyat Teklifi" }) })" class="btn btn-outline-secondary">Fiyat Teklifi İste</a>
+                    </div>
+                    <p class="small mt-3 mb-0">
+                        Hesabınız var mı?
+                        <a href="@Url.Action("Giris", "Hesap", new { returnUrl = Url.Action("Detay", "Galeri", new { id = Model.Id }) })">Giriş yapın</a>
+                    </p>
+                }
+                else if (!kullaniciMi)
+                {
+                    <!-- Admin bu sayfayı sadece kullanıcının gördüğü haliyle inceleyebilir -->
+                    <p class="text-muted">Talep oluşturma işlemi Kullanıcı rolüne aittir.</p>
+                    <a asp-controller="Araclar" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Yönetim Ekranında Aç</a>
+                }
+                else
+                {
+                    if (bekleyenTalepVar)
+                    {
+                        <div class="alert alert-warning py-2 small">
+                            Bu araç için bekleyen bir talebiniz var.
+                            <a asp-controller="Taleplerim" asp-action="Index">Taleplerimi gör</a>
+                        </div>
+                    }
+                    if (Model.Durum == AracDurumu.Rezerve)
+                    {
+                        <div class="alert alert-info py-2 small">Bu araç şu anda başka bir müşteri için rezerve edilmiş. Yine de talep bırakabilirsiniz.</div>
+                    }
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="@Sabitler.TestSurusu" class="btn btn-primary">Test Sürüşü Talep Et</a>
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="@Sabitler.SatinAlma" class="btn btn-outline-primary">Satın Alma Talebi Oluştur</a>
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="Fiyat Teklifi" class="btn btn-outline-secondary">Fiyat Teklifi İste</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-link px-0 mt-3">&larr; Galeriye dön</a>
+    </div>
+</div>

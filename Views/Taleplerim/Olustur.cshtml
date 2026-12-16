@@ -1,0 +1,26 @@
+@model TalepFormViewModel
+@{
+    ViewData["Title"] = "Yeni Talep";
+}
+
+<!-- KULLANICI: talep (başvuru) oluşturma formu -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Taleplerim</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yeni Talep</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Yeni Talep Oluştur</div>
+    <div class="card-body">
+        <form asp-action="Olustur" method="post" class="needs-validation" novalidate>
+            <partial name="_Form" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Talebi Gönder</button>
+                <a asp-controller="Galeri" asp-action="Detay" asp-route-id="@Model.AracId" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>

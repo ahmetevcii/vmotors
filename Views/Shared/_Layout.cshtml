@@ -1,0 +1,186 @@
+@using Microsoft.EntityFrameworkCore
+@inject VMotors.Data.VMotorsContext Db
+@{
+    // Hangi menünün aktif görüneceğini bulmak için o anki controller ve action adını alıyoruz.
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    Func<string, string, string> menuSinifi = (controller, action) =>
+    {
+        var secili = aktifController == controller &&
+                     (action == "" ? aktifAction != "Rapor" : aktifAction == action);
+        return secili ? "nav-link active" : "nav-link";
+    };
+
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var adminMi = User.IsInRole(Roller.Admin);
+    var ad = User.Identity?.Name ?? "";
+    var basHarf = ad.Length > 0 ? ad.Substring(0, 1).ToUpper() : "?";
+
+    // Admin için okunmamış bildirim sayısı (menüdeki rozet). site.js bunu 10 saniyede bir günceller.
+    var okunmamisBildirim = adminMi ? await Db.Bildirimler.CountAsync(b => !b.Okundu) : 0;
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>@ViewData["Title"] - VMotors</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+
+    <!-- Bootstrap 5 ve simge seti (yerel kopyalar: internet olmadan da çalışır) -->
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+
+    <!-- Projeye özel harici CSS dosyamız -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(girisYapti ? "" : "vm-giris-arkaplan")">
+
+    @if (girisYapti)
+    {
+        <div class="vm-iskelet">
+
+            <!-- TELEFONDA: üst şerit ve yan menüyü açan buton -->
+            <div class="vm-ust-serit d-lg-none">
+                <a class="d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Panelim">
+                    <img src="~/img/logo.svg" alt="" width="30" height="30" />
+                    <span class="vm-marka">V<span>Motors</span></span>
+                </a>
+                @if (adminMi)
+                {
+                    <a class="vm-zil ms-auto me-2" asp-controller="Bildirimler" asp-action="Index" aria-label="Bildirimler">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span class="badge rounded-pill text-bg-warning js-bildirim-sayi @(okunmamisBildirim == 0 ? "d-none" : "")">@okunmamisBildirim</span>
+                    </a>
+                }
+                <button class="btn vm-menu-dugme" type="button" data-bs-toggle="offcanvas" data-bs-target="#yanMenu"
+                        aria-controls="yanMenu" aria-label="Menüyü aç">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- YAN MENÜ: role göre farklı bağlantılar gösterilir.
+                 Geniş ekranda solda sabit durur, dar ekranda butonla açılır (Bootstrap offcanvas). -->
+            <aside class="vm-yan-menu offcanvas-lg offcanvas-start" tabindex="-1" id="yanMenu" aria-label="Ana menü">
+                <div class="vm-yan-menu-ic">
+                    <div class="d-flex align-items-center justify-content-between px-2 mb-2">
+                        <a class="d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Panelim">
+                            <img src="~/img/logo.svg" alt="" width="38" height="38" />
+                            <span class="vm-marka">V<span>Motors</span></span>
+                        </a>
+                        <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#yanMenu" aria-label="Menüyü kapat"></button>
+                    </div>
+
+                    <nav class="vm-menu nav flex-column">
+                        @if (adminMi)
+                        {
+                            <div class="vm-menu-baslik">Yönetim</div>
+                            <a class="@menuSinifi("Panel", "")" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i>Panel</a>
+                            <a class="@menuSinifi("Araclar", "")" asp-controller="Araclar" asp-action="Index"><i class="bi bi-car-front" aria-hidden="true"></i>Araçlar</a>
+                            <a class="@menuSinifi("Musteriler", "")" asp-controller="Musteriler" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i>Müşteriler</a>
+                            <a class="@menuSinifi("Satislar", "")" asp-controller="Satislar" asp-action="Index"><i class="bi bi-receipt" aria-hidden="true"></i>Satışlar</a>
+                            <a class="@menuSinifi("Talepler", "")" asp-controller="Talepler" asp-action="Index"><i class="bi bi-inbox" aria-hidden="true"></i>Talepler</a>
+                            <a class="@menuSinifi("Bildirimler", "")" asp-controller="Bildirimler" asp-action="Index">
+                                <i class="bi bi-bell" aria-hidden="true"></i>Bildirimler
+                                <span class="badge rounded-pill text-bg-warning ms-auto js-bildirim-sayi @(okunmamisBildirim == 0 ? "d-none" : "")">@okunmamisBildirim</span>
+                            </a>
+
+                            <div class="vm-menu-baslik">Sistem</div>
+                            <a class="@menuSinifi("Panel", "Rapor")" asp-controller="Panel" asp-action="Rapor"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Satış Raporu</a>
+                            <a class="@menuSinifi("Kullanicilar", "")" asp-controller="Kullanicilar" asp-action="Index"><i class="bi bi-shield-lock" aria-hidden="true"></i>Kullanıcılar</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-globe2" aria-hidden="true"></i>Siteyi Görüntüle</a>
+                        }
+                        else
+                        {
+                            <div class="vm-menu-baslik">Galeri</div>
+                            <a class="@menuSinifi("Home", "Panelim")" asp-controller="Home" asp-action="Panelim"><i class="bi bi-house" aria-hidden="true"></i>Panelim</a>
+                            <a class="@menuSinifi("Galeri", "")" asp-controller="Galeri" asp-action="Index"><i class="bi bi-car-front" aria-hidden="true"></i>Araç Galerisi</a>
+                            <a class="@menuSinifi("Taleplerim", "")" asp-controller="Taleplerim" asp-action="Index"><i class="bi bi-inbox" aria-hidden="true"></i>Taleplerim</a>
+
+                            <div class="vm-menu-baslik">Site</div>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-globe2" aria-hidden="true"></i>Siteye Dön</a>
+                        }
+                    </nav>
+
+                    <!-- Giriş yapan kişi, rolü ve çıkış -->
+                    <div class="vm-hesap">
+                        <a class="vm-hesap-kisi" asp-controller="Hesap" asp-action="Profil" title="Profilim">
+                            <span class="vm-avatar vm-avatar-kucuk">@basHarf</span>
+                            <span>
+                                <span class="vm-hesap-ad d-block">@ad</span>
+                                <span class="@(adminMi ? "vm-rozet-admin" : "vm-rozet-kullanici")">@(adminMi ? "Admin" : "Kullanıcı")</span>
+                            </span>
+                        </a>
+                        <form asp-controller="Hesap" asp-action="Cikis" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
+                                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Çıkış Yap
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="vm-icerik">
+                <main>
+                    <partial name="_Mesajlar" />
+                    @RenderBody()
+                </main>
+
+                <footer class="vm-footer">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between small">
+                        <span>&copy; @DateTime.Today.Year VMotors Oto Galeri Yönetim Sistemi</span>
+                        <span>CIF205 - Web Design and Programming</span>
+                    </div>
+                </footer>
+            </div>
+        </div>
+
+        @if (adminMi)
+        {
+            <!-- BİLDİRİM KUTUCUKLARI: kullanıcı bir işlem yapınca sağ altta çıkar (site.js, bölüm 12) -->
+            <div class="toast-container position-fixed bottom-0 end-0 p-3" id="bildirimKutusu"
+                 data-adres="@Url.Action("Yeni", "Bildirimler")" aria-live="polite"></div>
+        }
+
+        <!-- SİLME ONAY PENCERESİ: bütün sayfalar aynı pencereyi kullanır, içeriği site.js doldurur -->
+        <div class="modal fade" id="silModal" tabindex="-1" aria-labelledby="silModalBaslik" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="silModalBaslik">Onay</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1" id="silModalMesaj"></p>
+                        <p class="text-muted small mb-0">Bu işlem geri alınamaz.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                        <form id="silForm" method="post" action="#">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger" id="silModalButon">Evet, Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- GİRİŞ YAPMAMIŞ ZİYARETÇİ: giriş / kayıt formu sayfanın ortasında, sade bir kart içinde -->
+        <div class="vm-giris-sayfa">
+            <main class="vm-giris-form">
+                <partial name="_Mesajlar" />
+                @RenderBody()
+            </main>
+        </div>
+    }
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Projeye özel harici JavaScript dosyamız -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

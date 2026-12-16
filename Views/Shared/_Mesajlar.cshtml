@@ -1,0 +1,18 @@
+@*
+    İşlem sonucu mesajları. Controller'da TempData["Basari"] ya da TempData["Hata"] içine yazılır,
+    bir sonraki sayfada burada gösterilir. _Layout içinde iki yerde kullanıldığı için parça görünüm yaptık.
+*@
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show js-otomatik-kapat" role="alert">
+        @TempData["Basari"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Hata"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}

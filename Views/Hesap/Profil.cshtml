@@ -1,0 +1,84 @@
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Profilim</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="vm-avatar mx-auto mb-3">@(Model.AdSoyad.Length > 0 ? Model.AdSoyad.Substring(0, 1).ToUpper() : "?")</div>
+                <h2 class="h5 mb-1">@Model.AdSoyad</h2>
+                <p class="text-muted mb-2">@Model.Email</p>
+                <span class="badge @(Model.Rol == Roller.Admin ? "vm-rozet-admin" : "vm-rozet-kullanici")">
+                    @(Model.Rol == Roller.Admin ? "Admin" : "Kullanıcı")
+                </span>
+                <hr />
+                <p class="small text-muted mb-0">Kayıt tarihi: @Bicim.Tarih(Model.KayitTarihi)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Bilgilerimi Güncelle</div>
+            <div class="card-body">
+                <form asp-action="Profil" method="post" class="needs-validation" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="AdSoyad" class="form-label"></label>
+                            <input asp-for="AdSoyad" class="form-control" required minlength="3" maxlength="60" />
+                            <div class="invalid-feedback">Ad soyad en az 3 karakter olmalıdır.</div>
+                            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Telefon" class="form-label"></label>
+                            <input asp-for="Telefon" type="tel" class="form-control" placeholder="05xx xxx xx xx" pattern="[0-9 +\(\)\-]{10,20}" />
+                            <div class="invalid-feedback">En az 10 rakam giriniz.</div>
+                            <span asp-validation-for="Telefon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" class="form-control" value="@Model.Email" disabled />
+                            <div class="form-text">E-posta adresi giriş için kullanıldığından değiştirilemez.</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 mt-4 mb-1">Şifre Değiştir</h3>
+                    <p class="small text-muted">Şifrenizi değiştirmek istemiyorsanız bu alanları boş bırakın.</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="MevcutSifre" class="form-label"></label>
+                            <input asp-for="MevcutSifre" type="password" class="form-control" autocomplete="current-password" />
+                            <span asp-validation-for="MevcutSifre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="YeniSifre" class="form-label"></label>
+                            <input asp-for="YeniSifre" type="password" class="form-control" minlength="6" autocomplete="new-password" />
+                            <div class="invalid-feedback">Yeni şifre en az 6 karakter olmalıdır.</div>
+                            <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                            <input asp-for="YeniSifreTekrar" type="password" class="form-control js-sifre-tekrar" data-asil="YeniSifre" autocomplete="new-password" />
+                            <div class="invalid-feedback">Şifreler birbiriyle aynı olmalıdır.</div>
+                            <span asp-validation-for="YeniSifreTekrar" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-controller="Home" asp-action="Panelim" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

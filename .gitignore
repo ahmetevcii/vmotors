@@ -1,0 +1,12 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+
+# Visual Studio local settings
+.vs/
+
+# User-uploaded images (created while testing the app)
+wwwroot/img/araclar/yuklenen/

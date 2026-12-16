@@ -1,0 +1,26 @@
+@model Arac
+@{
+    ViewData["Title"] = "Yeni Araç Ekle";
+}
+
+<!-- KAYIT EKLEME FORMU -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Araçlar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yeni Araç</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Yeni Araç Ekle</div>
+    <div class="card-body">
+        <form asp-action="Ekle" method="post" class="needs-validation" novalidate>
+            <partial name="_Form" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,128 @@
+@model Arac
+@*
+    Araç formu: hem Ekle hem Duzenle sayfası aynı alanları kullandığı için
+    tek bir parça görünümde (partial view) yazdık. Tekrar eden kod olmasın diye.
+*@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Marka" class="form-label"></label>
+        <input asp-for="Marka" class="form-control" placeholder="Örn. BMW" required maxlength="40" />
+        <div class="invalid-feedback">Marka zorunludur.</div>
+        <span asp-validation-for="Marka" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ModelAdi" class="form-label"></label>
+        <input asp-for="ModelAdi" class="form-control" placeholder="Örn. 320i M Sport" required maxlength="60" />
+        <div class="invalid-feedback">Model zorunludur.</div>
+        <span asp-validation-for="ModelAdi" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="Yil" class="form-label"></label>
+        <input asp-for="Yil" type="number" class="form-control" required min="1950" max="@(DateTime.Today.Year + 1)" step="1" />
+        <div class="invalid-feedback">1950 - @(DateTime.Today.Year + 1) arasında bir yıl giriniz.</div>
+        <span asp-validation-for="Yil" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Kilometre" class="form-label"></label>
+        <input asp-for="Kilometre" type="number" class="form-control" required min="0" max="2000000" step="1" />
+        <div class="invalid-feedback">Kilometre 0 veya daha büyük olmalıdır.</div>
+        <span asp-validation-for="Kilometre" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="YakitTipi" class="form-label"></label>
+        <select asp-for="YakitTipi" class="form-select" required>
+            <option value="">Seçiniz</option>
+            @foreach (var yakit in Sabitler.YakitTipleri)
+            {
+                <option value="@yakit">@yakit</option>
+            }
+        </select>
+        <div class="invalid-feedback">Yakıt tipi seçiniz.</div>
+        <span asp-validation-for="YakitTipi" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="VitesTipi" class="form-label"></label>
+        <select asp-for="VitesTipi" class="form-select" required>
+            <option value="">Seçiniz</option>
+            @foreach (var vites in Sabitler.VitesTipleri)
+            {
+                <option value="@vites">@vites</option>
+            }
+        </select>
+        <div class="invalid-feedback">Vites tipi seçiniz.</div>
+        <span asp-validation-for="VitesTipi" class="text-danger small"></span>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="Renk" class="form-label"></label>
+        <input asp-for="Renk" class="form-control" required maxlength="30" />
+        <div class="invalid-feedback">Renk zorunludur.</div>
+        <span asp-validation-for="Renk" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="Plaka" class="form-label"></label>
+        <input asp-for="Plaka" class="form-control text-uppercase" placeholder="01 ABC 123" maxlength="15" />
+        <span asp-validation-for="Plaka" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Durum" class="form-label"></label>
+        <select asp-for="Durum" asp-items="Html.GetEnumSelectList<AracDurumu>()" class="form-select"></select>
+        <div class="form-text">"Satıldı" durumu satış kaydı oluşturulunca otomatik verilir.</div>
+        <span asp-validation-for="Durum" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="AlisFiyati" class="form-label"></label>
+        <div class="input-group has-validation">
+            <input asp-for="AlisFiyati" type="number" class="form-control js-alis" required min="1" step="1" />
+            <span class="input-group-text">₺</span>
+            <div class="invalid-feedback">Alış fiyatı 0'dan büyük olmalıdır.</div>
+        </div>
+        <span asp-validation-for="AlisFiyati" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SatisFiyati" class="form-label"></label>
+        <div class="input-group has-validation">
+            <input asp-for="SatisFiyati" type="number" class="form-control js-satis" required min="1" step="1" />
+            <span class="input-group-text">₺</span>
+            <div class="invalid-feedback">Satış fiyatı 0'dan büyük olmalıdır.</div>
+        </div>
+        <span asp-validation-for="SatisFiyati" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Beklenen Kâr</label>
+        <!-- Bu kutu kaydedilmez; site.js fiyatlar yazıldıkça canlı hesaplar -->
+        <div class="form-control bg-light fw-semibold js-kar-sonuc">-</div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="ResimUrl" class="form-label"></label>
+        @* type="url" proje içindeki "/img/araclar/..." adreslerini geçersiz sayıyordu; bu yüzden metin kutusu + desen kullanılıyor *@
+        <input asp-for="ResimUrl" type="text" class="form-control" pattern="(https?://|/).*"
+               placeholder="https://... ya da /img/araclar/... (boş bırakılırsa hazır çizim gösterilir)" maxlength="500" />
+        <div class="invalid-feedback">Adres http://, https:// ya da / ile başlamalıdır.</div>
+        <span asp-validation-for="ResimUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        @* 11. hafta: bilgisayardan fotoğraf yükleme. Dosya seçilince site.js (bölüm 13) dosyayı
+           /Araclar/ResimYukle adresine gönderir ve dönen adresi yukarıdaki kutuya yazar.
+           Bu alanın "name" özelliği yok; dosya araç formuyla ikinci kez gönderilmez. *@
+        <label for="resimDosyasi" class="form-label">Ya da bilgisayardan fotoğraf yükleyin</label>
+        <input type="file" id="resimDosyasi" class="form-control js-resim-yukle"
+               accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-adres="@Url.Action("ResimYukle", "Araclar")" />
+        <div class="form-text js-resim-mesaj">JPG ya da PNG, en fazla 2 MB. Yüklenen fotoğrafın adresi yukarıdaki kutuya yazılır.</div>
+        <img src="@Model.ResimUrl" alt="Araç fotoğrafının önizlemesi"
+             class="vm-resim-onizleme mt-2 @(string.IsNullOrWhiteSpace(Model.ResimUrl) ? "d-none" : "")" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Aciklama" class="form-label"></label>
+        <textarea asp-for="Aciklama" class="form-control js-sayac" rows="3" maxlength="1000"></textarea>
+        <div class="form-text"><span class="js-sayac-deger">0</span> / 1000 karakter</div>
+        <span asp-validation-for="Aciklama" class="text-danger small"></span>
+    </div>
+</div>

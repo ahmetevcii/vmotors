@@ -1,0 +1,113 @@
+@model SiteAnaSayfaViewModel
+@{
+    // HERKESE AÇIK SİTE ANA SAYFASI: giriş yapmadan görülebilir.
+    Layout = "_SiteLayout";
+    ViewData["Title"] = "Seçkin Otomobiller";
+    ViewData["TamGenislik"] = true;
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+}
+
+<!-- 1) KARŞILAMA: kenardan kenara fotoğraf ve iki buton -->
+<section class="vm-hero">
+    <img src="~/img/araclar/ferrari-daytona-sp3.jpg" alt="" class="vm-hero-resim" />
+    <div class="container-xl vm-hero-yazi">
+        <h1>Seçkin otomobiller,<br />tek bir çatı altında.</h1>
+        <p>VMotors'ta @Model.AracSayisi aracı inceleyin. Beğendiğiniz araç için test sürüşü ya da satın alma talebini birkaç adımda bırakın.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Galeri" asp-action="Index" class="btn btn-primary btn-lg px-4">Araçları incele</a>
+            @if (!girisYapti)
+            {
+                <a asp-controller="Hesap" asp-action="Kayit" class="vm-kesfet vm-kesfet-buyuk">Kayıt ol</a>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="container-xl">
+
+    <!-- 2) ÖNE ÇIKAN ARAÇLAR: veritabanından en yüksek fiyatlı 6 araç -->
+    <section class="vm-site-bolum">
+        <div class="vm-bolum-ust">
+            <h2 class="vm-bolum-baslik">Öne çıkan araçlar</h2>
+            <a asp-controller="Galeri" asp-action="Index" class="vm-bolum-link">Tüm araçlar <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <div class="row g-4 gy-5">
+            @foreach (var arac in Model.OneCikanAraclar)
+            {
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <article class="vm-arac-kart position-relative h-100">
+                        <partial name="_AracResmi" model="arac" />
+                        <div class="d-flex justify-content-between align-items-baseline gap-3 mt-3">
+                            <h3 class="vm-kart-ad mb-0">
+                                <a asp-controller="Galeri" asp-action="Detay" asp-route-id="@arac.Id" class="stretched-link">@arac.Marka @arac.ModelAdi</a>
+                            </h3>
+                            <span class="vm-fiyat text-nowrap">@Bicim.Para(arac.SatisFiyati)</span>
+                        </div>
+                        <p class="small text-muted mb-0 mt-1">@arac.Yil model, @Bicim.Sayi(arac.Kilometre) km, @arac.YakitTipi</p>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- 3) MARKALAR: tıklanınca galeri o markaya göre filtrelenir -->
+    <section class="vm-site-bolum">
+        <div class="vm-bolum-ust">
+            <h2 class="vm-bolum-baslik">Markaya göre inceleyin</h2>
+        </div>
+        <div class="vm-markalar">
+            @foreach (var marka in Model.Markalar)
+            {
+                <a asp-controller="Galeri" asp-action="Index" asp-route-arama="@marka.Ad" class="vm-marka-kutu">
+                    <span class="vm-marka-ad">@marka.Ad</span>
+                    <span class="vm-marka-adet">@marka.Adet araç</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    <!-- 4) NASIL ÇALIŞIR: üç adım (gerçekten sıralı bir süreç olduğu için numaralı) -->
+    <section class="vm-site-bolum" id="nasil">
+        <div class="vm-bolum-ust">
+            <h2 class="vm-bolum-baslik">Nasıl çalışır?</h2>
+        </div>
+        <ol class="vm-adimlar">
+            <li>
+                <h3>Aracı seçin</h3>
+                <p>Araçları üyelik gerekmeden inceleyin; marka, yakıt, vites ve fiyata göre filtreleyin.</p>
+            </li>
+            <li>
+                <h3>Hesap açın</h3>
+                <p>Talep oluşturmak için ücretsiz hesap açın. Kayıttan sonra baktığınız araca geri dönersiniz.</p>
+            </li>
+            <li>
+                <h3>Talebinizi gönderin</h3>
+                <p>Test sürüşü, satın alma ya da fiyat teklifi isteyin; yanıtı Taleplerim sayfasından takip edin.</p>
+            </li>
+        </ol>
+    </section>
+
+    <!-- 5) ÇAĞRI: giriş yapmamış ziyaretçiye kayıt, giriş yapmış kişiye paneli -->
+    <section class="vm-cagri">
+        @if (!girisYapti)
+        {
+            <div>
+                <h2>Beğendiğiniz aracı ayırtmak için hesap açın</h2>
+                <p class="mb-0">Kayıt bir dakikadan kısa sürer; talepleriniz ve yanıtları tek sayfada toplanır.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg px-4">Kayıt ol</a>
+                <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-secondary btn-lg px-4">Giriş yap</a>
+            </div>
+        }
+        else
+        {
+            <div>
+                <h2>Hoş geldiniz, @User.Identity?.Name</h2>
+                <p class="mb-0">Talepleriniz ve hesabınız panelinizde.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Panelim" class="btn btn-primary btn-lg px-4">Panelime git</a>
+        }
+    </section>
+</div>

@@ -1,0 +1,88 @@
+@model Musteri
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var toplamHarcama = Model.Satislar.Sum(s => s.SatisTutari);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Müşteriler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.AdSoyad</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="vm-avatar mb-3">@Model.AdSoyad.Substring(0, 1).ToUpper()</div>
+                <h1 class="h4 mb-3">@Model.AdSoyad</h1>
+                <dl class="mb-0">
+                    <dt>Telefon</dt>
+                    <dd>@Model.Telefon</dd>
+                    <dt>E-posta</dt>
+                    <dd>@(Model.Email ?? "-")</dd>
+                    <dt>Şehir</dt>
+                    <dd>@(Model.Sehir ?? "-")</dd>
+                    <dt>Adres</dt>
+                    <dd>@(Model.Adres ?? "-")</dd>
+                    <dt>Kayıt Tarihi</dt>
+                    <dd class="mb-0">@Bicim.Tarih(Model.KayitTarihi)</dd>
+                </dl>
+            </div>
+            <div class="card-footer d-flex flex-wrap gap-2">
+                <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+                <a asp-controller="Satislar" asp-action="Ekle" asp-route-musteriId="@Model.Id" class="btn btn-success">Satış Yap</a>
+                <button type="button" class="btn btn-outline-danger js-sil"
+                        data-sil-url="@Url.Action("Sil", new { id = Model.Id })"
+                        data-sil-ad="@Model.AdSoyad">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="card vm-ozet h-100"><div class="card-body">
+                    <div class="vm-ozet-etiket">Satın Aldığı Araç</div>
+                    <div class="vm-ozet-deger">@Model.Satislar.Count</div>
+                </div></div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card vm-ozet vm-ozet-yesil h-100"><div class="card-body">
+                    <div class="vm-ozet-etiket">Toplam Harcama</div>
+                    <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(toplamHarcama)</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Satın Alma Geçmişi</div>
+            @if (Model.Satislar.Count == 0)
+            {
+                <div class="card-body text-muted">Bu müşteriye henüz satış yapılmamış.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr><th>Tarih</th><th>Araç</th><th>Ödeme</th><th class="text-end">Tutar</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var satis in Model.Satislar.OrderByDescending(s => s.SatisTarihi))
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@Bicim.Tarih(satis.SatisTarihi)</td>
+                                    <td><a asp-controller="Satislar" asp-action="Detay" asp-route-id="@satis.Id" class="text-decoration-none">@satis.Arac?.Baslik</a></td>
+                                    <td>@satis.OdemeTipi</td>
+                                    <td class="text-end text-nowrap fw-semibold">@Bicim.Para(satis.SatisTutari)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

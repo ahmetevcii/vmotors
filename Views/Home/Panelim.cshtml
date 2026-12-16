@@ -1,0 +1,114 @@
+@model KullaniciPanelViewModel
+@{
+    ViewData["Title"] = "Panelim";
+}
+
+<!-- KULLANICI PANELİ: giriş yapan kullanıcının ilk gördüğü ekran -->
+<div class="vm-karsilama rounded-4 p-4 p-md-5 mb-4">
+    <h1 class="h2 fw-bold mb-2">Hoş geldiniz, @Model.AdSoyad</h1>
+    <p class="mb-3">Stoktaki araçları inceleyebilir, test sürüşü ya da satın alma talebi oluşturabilir ve taleplerinizin durumunu takip edebilirsiniz.</p>
+    <div>
+        <a asp-controller="Galeri" asp-action="Index" class="vm-kesfet">Araçları keşfet</a>
+        <a asp-controller="Taleplerim" asp-action="Index" class="btn btn-link text-white ms-2">Taleplerim</a>
+    </div>
+</div>
+
+<!-- Özet kutuları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet h-100">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Stoktaki Araç</div>
+                <div class="vm-ozet-deger">@Model.StoktakiArac</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet h-100">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Toplam Talebim</div>
+                <div class="vm-ozet-deger">@Model.ToplamTalep</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet vm-ozet-sari h-100">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Bekleyen</div>
+                <div class="vm-ozet-deger">@Model.BekleyenTalep</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet vm-ozet-yesil h-100">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Onaylanan</div>
+                <div class="vm-ozet-deger">@Model.OnaylananTalep</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Son talepler -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Son Taleplerim</span>
+                <a asp-controller="Taleplerim" asp-action="Index" class="small">Tümünü gör</a>
+            </div>
+            @if (Model.SonTalepler.Count == 0)
+            {
+                <div class="card-body text-center text-muted py-5">
+                    Henüz bir talebiniz yok.<br />
+                    <a asp-controller="Galeri" asp-action="Index">Galeriden bir araç seçerek başlayın.</a>
+                </div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var talep in Model.SonTalepler)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold">@talep.Arac?.Baslik</div>
+                                <div class="small text-muted">@talep.TalepTipi &middot; @Bicim.Tarih(talep.OlusturmaTarihi)</div>
+                            </div>
+                            <span class="badge @Bicim.RozetSinifi(talep.Durum)">@talep.Durum.GorunenAd()</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <!-- Yeni eklenen araçlar -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Yeni Eklenen Araçlar</span>
+                <a asp-controller="Galeri" asp-action="Index" class="small">Galeriyi gör</a>
+            </div>
+            @if (Model.YeniAraclar.Count == 0)
+            {
+                <div class="card-body text-center text-muted py-5">Şu anda stokta araç bulunmuyor.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var arac in Model.YeniAraclar)
+                    {
+                        <li class="list-group-item d-flex align-items-center gap-3">
+                            <div class="vm-kucuk-resim"><partial name="_AracResmi" model="arac" /></div>
+                            <div class="me-auto">
+                                <a asp-controller="Galeri" asp-action="Detay" asp-route-id="@arac.Id" class="fw-semibold text-decoration-none">@arac.Baslik</a>
+                                <div class="small text-muted">@Bicim.Sayi(arac.Kilometre) km &middot; @arac.YakitTipi &middot; @arac.VitesTipi</div>
+                            </div>
+                            <span class="fw-bold text-nowrap">@Bicim.Para(arac.SatisFiyati)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

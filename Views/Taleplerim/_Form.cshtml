@@ -1,0 +1,55 @@
+@model TalepFormViewModel
+@*
+    Talep formu: Olustur ve Duzenle sayfaları aynı alanları kullandığı için parça görünüm (partial view).
+    Sol tarafta form, sağ tarafta talebin hangi araç için olduğu gösterilir.
+*@
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        <input type="hidden" asp-for="AracId" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="TalepTipi" class="form-label"></label>
+                <!-- data-test-surusu: site.js bu değere bakarak tarih alanını zorunlu yapar -->
+                <select asp-for="TalepTipi" class="form-select js-talep-tipi" data-test-surusu="@Sabitler.TestSurusu" required>
+                    <option value="">Seçiniz</option>
+                    @foreach (var tip in Sabitler.TalepTipleri)
+                    {
+                        <option value="@tip">@tip</option>
+                    }
+                </select>
+                <div class="invalid-feedback">Talep tipi seçiniz.</div>
+                <span asp-validation-for="TalepTipi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="IstenenTarih" class="form-label"></label>
+                <input asp-for="IstenenTarih" type="date" class="form-control js-talep-tarihi" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <div class="invalid-feedback">Bugün ya da ileri bir tarih seçiniz.</div>
+                <div class="form-text js-talep-tarih-notu"></div>
+                <span asp-validation-for="IstenenTarih" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Mesaj" class="form-label"></label>
+                <textarea asp-for="Mesaj" class="form-control js-sayac" rows="4" maxlength="500" placeholder="Galeriye iletmek istediğiniz not (isteğe bağlı)"></textarea>
+                <div class="form-text"><span class="js-sayac-deger">0</span> / 500 karakter</div>
+                <span asp-validation-for="Mesaj" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (Model.Arac != null)
+        {
+            <div class="card overflow-hidden">
+                <partial name="_AracResmi" model="Model.Arac" />
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-1">@Model.Arac.Marka @Model.Arac.ModelAdi</h2>
+                    <p class="small text-muted mb-2">@Model.Arac.Yil &middot; @Bicim.Sayi(Model.Arac.Kilometre) km &middot; @Model.Arac.YakitTipi &middot; @Model.Arac.VitesTipi</p>
+                    <span class="vm-fiyat">@Bicim.Para(Model.Arac.SatisFiyati)</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>

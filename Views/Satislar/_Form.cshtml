@@ -1,0 +1,100 @@
+@model Satis
+@{
+    var araclar = (ViewBag.Araclar as List<Arac>) ?? new List<Arac>();
+    var musteriler = (ViewBag.Musteriler as List<Musteri>) ?? new List<Musteri>();
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+@if (araclar.Count == 0)
+{
+    <div class="alert alert-warning">Satılabilir araç yok. Önce <a asp-controller="Araclar" asp-action="Ekle">araç ekleyin</a>.</div>
+}
+@if (musteriler.Count == 0)
+{
+    <div class="alert alert-warning">Kayıtlı müşteri yok. Önce <a asp-controller="Musteriler" asp-action="Ekle">müşteri ekleyin</a>.</div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="AracId" class="form-label"></label>
+        <!-- data-alis ve data-satis değerlerini site.js okuyup kârı canlı hesaplar -->
+        <select asp-for="AracId" class="form-select js-satis-arac" required>
+            <option value="">Araç seçiniz</option>
+            @foreach (var arac in araclar)
+            {
+                <option value="@arac.Id" data-alis="@arac.AlisFiyati.ToString("0")" data-satis="@arac.SatisFiyati.ToString("0")">
+                    @arac.Baslik - @Bicim.Para(arac.SatisFiyati)
+                </option>
+            }
+        </select>
+        <div class="invalid-feedback">Lütfen bir araç seçiniz.</div>
+        <span asp-validation-for="AracId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="MusteriId" class="form-label"></label>
+        <select asp-for="MusteriId" class="form-select" required>
+            <option value="">Müşteri seçiniz</option>
+            @foreach (var musteri in musteriler)
+            {
+                <option value="@musteri.Id">@musteri.AdSoyad (@musteri.Telefon)</option>
+            }
+        </select>
+        <div class="invalid-feedback">Lütfen bir müşteri seçiniz.</div>
+        <span asp-validation-for="MusteriId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="SatisTarihi" class="form-label"></label>
+        <input asp-for="SatisTarihi" type="date" class="form-control" required max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <div class="invalid-feedback">Bugün ya da daha önceki bir tarih seçiniz.</div>
+        <span asp-validation-for="SatisTarihi" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SatisTutari" class="form-label"></label>
+        <div class="input-group has-validation">
+            <input asp-for="SatisTutari" type="number" class="form-control js-satis-tutar" required min="1" step="1" />
+            <span class="input-group-text">₺</span>
+            <div class="invalid-feedback">Satış tutarı 0'dan büyük olmalıdır.</div>
+        </div>
+        <span asp-validation-for="SatisTutari" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="OdemeTipi" class="form-label"></label>
+        <select asp-for="OdemeTipi" class="form-select" required>
+            <option value="">Seçiniz</option>
+            @foreach (var odeme in Sabitler.OdemeTipleri)
+            {
+                <option value="@odeme">@odeme</option>
+            }
+        </select>
+        <div class="invalid-feedback">Ödeme tipi seçiniz.</div>
+        <span asp-validation-for="OdemeTipi" class="text-danger small"></span>
+    </div>
+
+    <!-- Canlı kâr özeti (JavaScript ile) -->
+    <div class="col-12">
+        <div class="vm-kar-kutusu js-satis-ozet d-none">
+            <div class="row text-center g-2">
+                <div class="col-4">
+                    <div class="small text-muted">Alış Fiyatı</div>
+                    <div class="fw-semibold js-ozet-alis">-</div>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Satış Tutarı</div>
+                    <div class="fw-semibold js-ozet-satis">-</div>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Kâr</div>
+                    <div class="fw-bold js-ozet-kar">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Notlar" class="form-label"></label>
+        <textarea asp-for="Notlar" class="form-control js-sayac" rows="2" maxlength="500"></textarea>
+        <div class="form-text"><span class="js-sayac-deger">0</span> / 500 karakter</div>
+        <span asp-validation-for="Notlar" class="text-danger small"></span>
+    </div>
+</div>

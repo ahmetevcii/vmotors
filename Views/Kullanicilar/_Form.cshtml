@@ -1,0 +1,53 @@
+@model KullaniciFormViewModel
+@{
+    // Id 0 ise yeni kayıt, değilse güncelleme. Şifre alanının kuralı buna göre değişir.
+    var yeniKayit = Model.Id == 0;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" required minlength="3" maxlength="60" />
+        <div class="invalid-feedback">Ad soyad en az 3 karakter olmalıdır.</div>
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" required maxlength="100" />
+        <div class="invalid-feedback">Geçerli bir e-posta adresi giriniz.</div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" type="tel" class="form-control" placeholder="05xx xxx xx xx" pattern="[0-9 +\(\)\-]{10,20}" />
+        <div class="invalid-feedback">En az 10 rakam giriniz.</div>
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Rol" class="form-label"></label>
+        <!-- ROL YÖNETİMİ: admin, kullanıcının rolünü buradan değiştirir -->
+        <select asp-for="Rol" class="form-select" required>
+            <option value="@Roller.Kullanici">Kullanıcı</option>
+            <option value="@Roller.Admin">Admin</option>
+        </select>
+        <div class="form-text">Admin bütün kayıtları yönetir; Kullanıcı sadece galeriyi görür ve talep oluşturur.</div>
+        <span asp-validation-for="Rol" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Sifre" class="form-label"></label>
+        @if (yeniKayit)
+        {
+            <input asp-for="Sifre" type="password" class="form-control" required minlength="6" autocomplete="new-password" />
+            <div class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+        }
+        else
+        {
+            <input asp-for="Sifre" type="password" class="form-control" minlength="6" autocomplete="new-password" />
+            <div class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+            <div class="form-text">Boş bırakırsanız şifre değişmez.</div>
+        }
+        <span asp-validation-for="Sifre" class="text-danger small"></span>
+    </div>
+</div>

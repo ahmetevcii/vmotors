@@ -1,0 +1,120 @@
+@model Arac
+@{
+    ViewData["Title"] = Model.Baslik;
+    var satis = Model.Satislar.FirstOrDefault();
+}
+
+<!-- DETAY EKRANI: seçilen kayda ait ayrıntılar -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Araçlar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Baslik</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm overflow-hidden">
+            <partial name="_AracResmi" model="Model" />
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h1 class="h4 mb-1">@Model.Marka @Model.ModelAdi</h1>
+                    <span class="badge @Bicim.RozetSinifi(Model.Durum)">@Model.Durum.GorunenAd()</span>
+                </div>
+                <p class="text-muted mb-3">@Model.Yil &middot; @Model.Renk &middot; @(Model.Plaka ?? "Plaka yok")</p>
+                <p class="mb-0">@(Model.Aciklama ?? "Açıklama girilmemiş.")</p>
+            </div>
+            <div class="card-footer d-flex flex-wrap gap-2">
+                <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+                @if (Model.Durum != AracDurumu.Satildi)
+                {
+                    <a asp-controller="Satislar" asp-action="Ekle" asp-route-aracId="@Model.Id" class="btn btn-success">Bu Aracı Sat</a>
+                }
+                <button type="button" class="btn btn-outline-danger js-sil"
+                        data-sil-url="@Url.Action("Sil", new { id = Model.Id })"
+                        data-sil-ad="@Model.Baslik">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Araç Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Kilometre</dt>
+                    <dd class="col-sm-8">@Bicim.Sayi(Model.Kilometre) km</dd>
+                    <dt class="col-sm-4">Yakıt Tipi</dt>
+                    <dd class="col-sm-8">@Model.YakitTipi</dd>
+                    <dt class="col-sm-4">Vites Tipi</dt>
+                    <dd class="col-sm-8">@Model.VitesTipi</dd>
+                    <dt class="col-sm-4">Eklenme Tarihi</dt>
+                    <dd class="col-sm-8">@Bicim.Tarih(Model.EklenmeTarihi)</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Özet alanı: fiyat ve kâr -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="card vm-ozet h-100"><div class="card-body">
+                    <div class="vm-ozet-etiket">Alış Fiyatı</div>
+                    <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.AlisFiyati)</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card vm-ozet h-100"><div class="card-body">
+                    <div class="vm-ozet-etiket">Satış Fiyatı</div>
+                    <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.SatisFiyati)</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card vm-ozet vm-ozet-yesil h-100"><div class="card-body">
+                    @if (satis != null)
+                    {
+                        <div class="vm-ozet-etiket">Gerçekleşen Kâr</div>
+                        <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(satis.SatisTutari - Model.AlisFiyati)</div>
+                    }
+                    else
+                    {
+                        <div class="vm-ozet-etiket">Beklenen Kâr</div>
+                        <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.BeklenenKar)</div>
+                    }
+                </div></div>
+            </div>
+        </div>
+
+        @if (satis != null)
+        {
+            <div class="alert alert-secondary">
+                Bu araç <strong>@Bicim.Tarih(satis.SatisTarihi)</strong> tarihinde
+                <a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@satis.MusteriId">@satis.Musteri?.AdSoyad</a>
+                adlı müşteriye <strong>@Bicim.Para(satis.SatisTutari)</strong> tutarla satıldı.
+                <a asp-controller="Satislar" asp-action="Detay" asp-route-id="@satis.Id">Satış detayı</a>
+            </div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Bu Araca Gelen Talepler (@Model.Talepler.Count)</div>
+            @if (Model.Talepler.Count == 0)
+            {
+                <div class="card-body text-muted">Bu araç için henüz talep oluşturulmamış.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var talep in Model.Talepler.OrderByDescending(t => t.OlusturmaTarihi))
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <span class="fw-semibold">@talep.Kullanici?.AdSoyad</span>
+                                <div class="small text-muted">@talep.TalepTipi &middot; @Bicim.Tarih(talep.OlusturmaTarihi)</div>
+                            </div>
+                            <span class="badge @Bicim.RozetSinifi(talep.Durum)">@talep.Durum.GorunenAd()</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

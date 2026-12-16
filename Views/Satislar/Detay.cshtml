@@ -1,0 +1,80 @@
+@model Satis
+@{
+    ViewData["Title"] = "Satış Detayı";
+    var alis = Model.Arac?.AlisFiyati ?? 0;
+    var karOrani = alis > 0 ? Model.Kar * 100 / alis : 0;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Satışlar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Satış #@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Satış #@Model.Id</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <button type="button" class="btn btn-outline-danger js-sil"
+                data-sil-url="@Url.Action("Sil", new { id = Model.Id })"
+                data-sil-ad="@Model.Arac?.Baslik satışı">Sil</button>
+    </div>
+</div>
+
+<!-- Özet alanı: kâr hesabı -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card vm-ozet h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Alış Fiyatı</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(alis)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card vm-ozet h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Satış Tutarı</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.SatisTutari)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card vm-ozet @(Model.Kar >= 0 ? "vm-ozet-yesil" : "vm-ozet-kirmizi") h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Kâr (%@karOrani.ToString("0.0"))</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.Kar)</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Satış Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Satış Tarihi</dt>
+                    <dd class="col-sm-8">@Bicim.Tarih(Model.SatisTarihi)</dd>
+                    <dt class="col-sm-4">Ödeme Tipi</dt>
+                    <dd class="col-sm-8">@Model.OdemeTipi</dd>
+                    <dt class="col-sm-4">Notlar</dt>
+                    <dd class="col-sm-8 mb-0">@(Model.Notlar ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Araç ve Müşteri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Araç</dt>
+                    <dd class="col-sm-8"><a asp-controller="Araclar" asp-action="Detay" asp-route-id="@Model.AracId">@Model.Arac?.Baslik</a></dd>
+                    <dt class="col-sm-4">Plaka</dt>
+                    <dd class="col-sm-8">@(Model.Arac?.Plaka ?? "-")</dd>
+                    <dt class="col-sm-4">Müşteri</dt>
+                    <dd class="col-sm-8"><a asp-controller="Musteriler" asp-action="Detay" asp-route-id="@Model.MusteriId">@Model.Musteri?.AdSoyad</a></dd>
+                    <dt class="col-sm-4">Telefon</dt>
+                    <dd class="col-sm-8 mb-0">@Model.Musteri?.Telefon</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

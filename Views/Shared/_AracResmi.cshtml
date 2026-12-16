@@ -1,0 +1,17 @@
+@model Arac
+@*
+    Araç resmi: resim adresi girilmişse o gösterilir, yoksa hazır çizim (arac.svg) gösterilir.
+    Birden çok sayfada kullanıldığı için parça görünüm (partial view) yaptık.
+*@
+@if (string.IsNullOrWhiteSpace(Model.ResimUrl))
+{
+    <div class="vm-arac-resim vm-arac-resim-bos">
+        <img src="~/img/arac.svg" alt="@Model.Baslik" />
+    </div>
+}
+else
+{
+    <div class="vm-arac-resim">
+        <img src="@Model.ResimUrl" alt="@Model.Baslik" class="js-resim" data-yedek="@Url.Content("~/img/arac.svg")" />
+    </div>
+}

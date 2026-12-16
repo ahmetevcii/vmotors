@@ -1,0 +1,74 @@
+@model List<Kullanici>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var benimId = User.KullaniciId();
+}
+
+<!-- ADMIN: kullanıcı ve rol yönetimi -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Kullanıcılar</h1>
+        <p class="text-muted mb-0">
+            @Model.Count kullanıcı &middot;
+            @Model.Count(k => k.Rol == Roller.Admin) admin,
+            @Model.Count(k => k.Rol == Roller.Kullanici) kullanıcı
+        </p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Kullanıcı Ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Rol</th>
+                    <th class="text-center">Talep</th>
+                    <th>Kayıt Tarihi</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kullanici in Model)
+                {
+                    var adminMi = kullanici.Rol == Roller.Admin;
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="vm-avatar vm-avatar-kucuk">@kullanici.AdSoyad.Substring(0, 1).ToUpper()</div>
+                                <div>
+                                    <span class="fw-semibold">@kullanici.AdSoyad</span>
+                                    @if (kullanici.Id == benimId)
+                                    {
+                                        <span class="badge text-bg-light border">Siz</span>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>@kullanici.Email</td>
+                        <td class="text-nowrap">@(kullanici.Telefon ?? "-")</td>
+                        <td><span class="badge @(adminMi ? "vm-rozet-admin" : "vm-rozet-kullanici")">@(adminMi ? "Admin" : "Kullanıcı")</span></td>
+                        <td class="text-center">@kullanici.Talepler.Count</td>
+                        <td class="text-nowrap">@Bicim.Tarih(kullanici.KayitTarihi)</td>
+                        <td class="text-end text-nowrap vm-islem-butonlari">
+                            <a asp-action="Duzenle" asp-route-id="@kullanici.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            @if (kullanici.Id == benimId)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Kendi hesabınızı silemezsiniz">Sil</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger js-sil"
+                                        data-sil-url="@Url.Action("Sil", new { id = kullanici.Id })"
+                                        data-sil-mesaj="@kullanici.AdSoyad kullanıcısı ve ona ait talepler silinsin mi?">Sil</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,148 @@
+@{
+    // HERKESE AÇIK SİTE ŞABLONU: ana sayfa ve araç galerisi bu şablonu kullanır.
+    // Giriş yapmamış ziyaretçi üstte "Giriş Yap" ve "Kayıt Ol" butonlarını görür;
+    // giriş yapmış kişi kendi paneline dönmek için bir buton görür.
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    Func<bool, string> menuSinifi = secili => secili ? "nav-link active" : "nav-link";
+
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    var adminMi = User.IsInRole(Roller.Admin);
+
+    // Ana sayfadaki büyük fotoğraf kenardan kenara uzansın diye ana sayfa kendi kapsayıcısını kullanır.
+    var tamGenislik = ViewData["TamGenislik"] as bool? ?? false;
+}
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>@ViewData["Title"] - VMotors</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="vm-site">
+
+    <!-- ÜST MENÜ (Bootstrap navbar): dar ekranda üç çizgili butona dönüşür -->
+    <header class="vm-site-ust sticky-top">
+        <nav class="navbar navbar-expand-lg" aria-label="Site menüsü">
+            <div class="container-xl">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.svg" alt="" width="34" height="34" />
+                    <span class="vm-marka">V<span>Motors</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu"
+                        aria-controls="siteMenu" aria-expanded="false" aria-label="Menüyü aç">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="siteMenu">
+                    <ul class="navbar-nav mx-lg-auto">
+                        <li class="nav-item"><a class="@menuSinifi(aktifController == "Home" && aktifAction == "Index")" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li class="nav-item"><a class="@menuSinifi(aktifController == "Galeri")" asp-controller="Galeri" asp-action="Index">Araçlar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home")#nasil">Nasıl Çalışır</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#iletisim">İletişim</a></li>
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
+                        @if (!girisYapti)
+                        {
+                            <a asp-controller="Hesap" asp-action="Giris" class="btn btn-sm btn-outline-secondary">Giriş Yap</a>
+                            <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-sm btn-primary">Kayıt Ol</a>
+                        }
+                        else
+                        {
+                            @if (adminMi)
+                            {
+                                <a asp-controller="Panel" asp-action="Index" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Yönetim Paneli
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Taleplerim" asp-action="Index" class="btn btn-sm btn-outline-secondary">Taleplerim</a>
+                                <a asp-controller="Home" asp-action="Panelim" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-person-circle me-1" aria-hidden="true"></i>@User.Identity?.Name
+                                </a>
+                            }
+                            <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-link text-muted px-1" title="Çıkış yap">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="visually-hidden">Çıkış yap</span>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (tamGenislik)
+    {
+        <main>
+            <div class="container-xl pt-3"><partial name="_Mesajlar" /></div>
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main class="container-xl py-4 py-lg-5">
+            <partial name="_Mesajlar" />
+            @RenderBody()
+        </main>
+    }
+
+    <!-- ALT BİLGİ -->
+    <footer class="vm-site-alt" id="iletisim">
+        <div class="container-xl">
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" asp-controller="Home" asp-action="Index">
+                        <img src="~/img/logo.svg" alt="" width="34" height="34" />
+                        <span class="vm-marka">V<span>Motors</span></span>
+                    </a>
+                    <p class="text-muted mb-0">Seçkin otomobillerin satıldığı galeri. Araçları inceleyin, beğendiğiniz araç için hesabınızla test sürüşü ya da satın alma talebi bırakın.</p>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h2 class="vm-alt-baslik">Site</h2>
+                    <ul class="list-unstyled vm-alt-liste">
+                        <li><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li><a asp-controller="Galeri" asp-action="Index">Araçlar</a></li>
+                        @if (!girisYapti)
+                        {
+                            <li><a asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a></li>
+                            <li><a asp-controller="Hesap" asp-action="Giris">Giriş Yap</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-controller="Home" asp-action="Panelim">Panelim</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h2 class="vm-alt-baslik">İletişim</h2>
+                    <ul class="list-unstyled vm-alt-liste">
+                        <li><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Seyhan, Adana</li>
+                        <li><i class="bi bi-telephone me-2" aria-hidden="true"></i>0322 555 00 01</li>
+                        <li><i class="bi bi-envelope me-2" aria-hidden="true"></i>info@vmotors.com</li>
+                        <li><i class="bi bi-clock me-2" aria-hidden="true"></i>Pazartesi - Cumartesi, 09:00 - 19:00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="vm-alt-cizgi d-flex flex-column flex-sm-row justify-content-between gap-1 small">
+                <span>&copy; @DateTime.Today.Year VMotors Oto Galeri</span>
+                <span>CIF205 - Web Design and Programming projesi</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

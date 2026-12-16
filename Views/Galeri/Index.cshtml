@@ -1,0 +1,143 @@
+@model AracListeViewModel
+@{
+    Layout = "_SiteLayout"; // sitenin herkese açık şablonu
+    ViewData["Title"] = "Araç Galerisi";
+}
+
+<!-- KULLANICI LİSTELEME EKRANI (kart yapısı): üstte vitrin, ortada arama ve filtre, altta araç kartları -->
+@{
+    // VİTRİN: filtre uygulanmamışsa fotoğrafı olan ilk araç büyük olarak öne çıkarılır.
+    var filtreYok = string.IsNullOrWhiteSpace(Model.Arama) && string.IsNullOrEmpty(Model.Yakit) &&
+                    string.IsNullOrEmpty(Model.Vites) && !Model.MinFiyat.HasValue && !Model.MaxFiyat.HasValue &&
+                    string.IsNullOrEmpty(Model.Sirala);
+    var vitrin = filtreYok ? Model.Araclar.FirstOrDefault(a => !string.IsNullOrWhiteSpace(a.ResimUrl)) : null;
+    var kartlar = Model.Araclar.Where(a => a != vitrin).ToList();
+}
+
+@if (vitrin != null)
+{
+    <a asp-action="Detay" asp-route-id="@vitrin.Id" class="vm-vitrin mb-5">
+        <img src="@vitrin.ResimUrl" alt="@vitrin.Baslik" class="js-resim" data-yedek="@Url.Content("~/img/arac.svg")" />
+        <div class="vm-vitrin-yazi">
+            <h2 class="vm-vitrin-ad">@vitrin.Marka @vitrin.ModelAdi</h2>
+            <p class="vm-vitrin-alt">@vitrin.Yil model, @Bicim.Sayi(vitrin.Kilometre) km, @Bicim.Para(vitrin.SatisFiyati)</p>
+            <span class="vm-kesfet">Keşfet</span>
+        </div>
+    </a>
+}
+
+<!-- Başlık, arama ve filtre formu (GET: seçimler adres çubuğuna yazılır) -->
+<div class="vm-galeri-ust">
+    <h1 class="vm-galeri-baslik">Araçlarımız</h1>
+    <p class="text-muted mb-4">@Model.Araclar.Count araç listeleniyor</p>
+
+    <form asp-action="Index" method="get">
+        <div class="vm-arama">
+            <label for="arama" class="visually-hidden">Araç ara</label>
+            <input type="search" id="arama" name="arama" value="@Model.Arama" class="form-control" placeholder="Marka veya model ara" />
+            <button type="submit" class="btn" aria-label="Ara"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="vm-filtreler">
+            <div>
+                <label for="yakit" class="visually-hidden">Yakıt tipi</label>
+                <select id="yakit" name="yakit" class="form-select">
+                    <option value="">Tüm yakıt tipleri</option>
+                    @foreach (var yakit in Sabitler.YakitTipleri)
+                    {
+                        <option value="@yakit" selected="@(Model.Yakit == yakit)">@yakit</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="vites" class="visually-hidden">Vites tipi</label>
+                <select id="vites" name="vites" class="form-select">
+                    <option value="">Tüm vites tipleri</option>
+                    @foreach (var vites in Sabitler.VitesTipleri)
+                    {
+                        <option value="@vites" selected="@(Model.Vites == vites)">@vites</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="minFiyat" class="visually-hidden">En düşük fiyat</label>
+                <input type="number" id="minFiyat" name="minFiyat" value="@(Model.MinFiyat?.ToString("0"))" min="0" step="1000" class="form-control" placeholder="En az ₺" />
+            </div>
+            <div>
+                <label for="maxFiyat" class="visually-hidden">En yüksek fiyat</label>
+                <input type="number" id="maxFiyat" name="maxFiyat" value="@(Model.MaxFiyat?.ToString("0"))" min="0" step="1000" class="form-control" placeholder="En çok ₺" />
+            </div>
+            <div>
+                <label for="sirala" class="visually-hidden">Sıralama</label>
+                <select id="sirala" name="sirala" class="form-select">
+                    <option value="">En yeni eklenen</option>
+                    <option value="fiyat-artan" selected="@(Model.Sirala == "fiyat-artan")">Fiyat (artan)</option>
+                    <option value="fiyat-azalan" selected="@(Model.Sirala == "fiyat-azalan")">Fiyat (azalan)</option>
+                    <option value="yil-yeni" selected="@(Model.Sirala == "yil-yeni")">Model yılı (yeni)</option>
+                    <option value="km-az" selected="@(Model.Sirala == "km-az")">Kilometre (az)</option>
+                    <option value="marka" selected="@(Model.Sirala == "marka")">Marka (A-Z)</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+            </div>
+        </div>
+        @if (!filtreYok)
+        {
+            <a asp-action="Index" class="small d-inline-block mt-3">Filtreleri temizle</a>
+        }
+    </form>
+</div>
+
+@if (Model.Araclar.Count == 0)
+{
+    <div class="alert alert-info">Aramanıza uygun araç bulunamadı. Filtreleri değiştirip tekrar deneyin.</div>
+}
+else
+{
+    <div class="row g-4 gy-5">
+        @foreach (var arac in kartlar)
+        {
+            <div class="col-12 col-sm-6 col-xl-4">
+                <!-- Sade kart: fotoğraf, altında ad ve fiyat. Kartın tamamı tıklanabilir. -->
+                <article class="vm-arac-kart position-relative h-100">
+                    <partial name="_AracResmi" model="arac" />
+                    @if (arac.Durum == AracDurumu.Rezerve)
+                    {
+                        <span class="badge @Bicim.RozetSinifi(arac.Durum) vm-kart-rozet">Rezerve</span>
+                    }
+                    <div class="d-flex justify-content-between align-items-baseline gap-3 mt-3">
+                        <h2 class="vm-kart-ad mb-0">
+                            <a asp-action="Detay" asp-route-id="@arac.Id" class="stretched-link">@arac.Marka @arac.ModelAdi</a>
+                        </h2>
+                        <span class="vm-fiyat text-nowrap">@Bicim.Para(arac.SatisFiyati)</span>
+                    </div>
+                    <p class="small text-muted mb-0 mt-1">@arac.Yil model, @Bicim.Sayi(arac.Kilometre) km, @arac.YakitTipi, @arac.VitesTipi</p>
+                </article>
+            </div>
+        }
+
+        @{
+            // BOŞLUK DOLDURMA: son sıra eksik kalırsa (araç satılınca ya da filtre uygulanınca olabilir)
+            // yan taraf boş görünmesin diye kalan yere bir "aracınızı bulalım" kartı konur.
+            // Geniş ekranda 3 sütun, tablette 2 sütun var; kart sadece eksik olan ekran boyutunda görünür.
+            var ucluKalan = kartlar.Count % 3;      // 3 sütunda son sıradaki kart sayısı
+            var ikiliKalan = kartlar.Count % 2;     // 2 sütunda son sıradaki kart sayısı
+            var genislik = ucluKalan == 1 ? "col-xl-8" : "col-xl-4"; // 3 sütunda 1 ya da 2 boş yer
+            var gorunum = "d-none"
+                + (ikiliKalan == 1 ? " d-sm-block" : "")
+                + (ucluKalan != 0 ? " d-xl-block" : " d-xl-none");
+        }
+        @if (kartlar.Count > 0 && (ucluKalan != 0 || ikiliKalan != 0))
+        {
+            <div class="col-12 col-sm-6 @genislik @gorunum">
+                <div class="vm-bos-kart h-100">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <h2 class="vm-kart-ad">Aradığınız aracı bulamadınız mı?</h2>
+                    <p class="small text-muted mb-3">İstediğiniz marka ve modeli bize iletin, sizin için bulalım.</p>
+                    <a href="#iletisim" class="btn btn-sm btn-outline-secondary">İletişime geçin</a>
+                </div>
+            </div>
+        }
+    </div>
+}

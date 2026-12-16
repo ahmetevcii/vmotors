@@ -1,0 +1,160 @@
+@model PanelViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var enCok = Model.MarkaDagilimi.Count == 0 ? 1 : Model.MarkaDagilimi.Max(m => m.Adet);
+}
+
+<!-- ADMIN PANELİ: özet bilgiler ve hızlı işlemler -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Yönetim Paneli</h1>
+        <p class="text-muted mb-0">Hoş geldiniz, @User.Identity?.Name. @Bicim.Tarih(DateTime.Today) itibarıyla galerinin durumu.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Araclar" asp-action="Ekle" class="btn btn-primary">+ Araç Ekle</a>
+        <a asp-controller="Musteriler" asp-action="Ekle" class="btn btn-outline-dark">+ Müşteri Ekle</a>
+        <a asp-controller="Satislar" asp-action="Ekle" class="btn btn-outline-dark">+ Satış Yap</a>
+    </div>
+</div>
+
+<!-- Özet kutuları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Araclar" asp-action="Index" asp-route-durum="Stokta" class="card vm-ozet vm-ozet-yesil h-100 text-decoration-none">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Stoktaki Araç</div>
+                <div class="vm-ozet-deger">@Model.StoktakiArac</div>
+                <div class="small text-muted">Toplam @Model.ToplamArac araç &middot; @Model.RezerveArac rezerve</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Satislar" asp-action="Index" class="card vm-ozet h-100 text-decoration-none">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Satılan Araç</div>
+                <div class="vm-ozet-deger">@Model.SatilanArac</div>
+                <div class="small text-muted">Ciro: @Bicim.Para(Model.ToplamCiro)</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Panel" asp-action="Rapor" class="card vm-ozet vm-ozet-kirmizi h-100 text-decoration-none">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Toplam Kâr</div>
+                <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.ToplamKar)</div>
+                <div class="small text-muted">Satış tutarı - alış fiyatı</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Talepler" asp-action="Index" asp-route-durum="Beklemede" class="card vm-ozet vm-ozet-sari h-100 text-decoration-none">
+            <div class="card-body">
+                <div class="vm-ozet-etiket">Bekleyen Talep</div>
+                <div class="vm-ozet-deger">@Model.BekleyenTalepSayisi</div>
+                <div class="small text-muted">@Model.MusteriSayisi müşteri &middot; @Model.KullaniciSayisi kullanıcı</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Son satışlar -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Son Satışlar</span>
+                <a asp-controller="Satislar" asp-action="Index" class="small">Tümünü gör</a>
+            </div>
+            @if (Model.SonSatislar.Count == 0)
+            {
+                <div class="card-body text-center text-muted py-5">Henüz satış kaydı yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Araç</th>
+                                <th>Müşteri</th>
+                                <th class="text-end">Tutar</th>
+                                <th class="text-end">Kâr</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var satis in Model.SonSatislar)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@Bicim.Tarih(satis.SatisTarihi)</td>
+                                    <td><a asp-controller="Satislar" asp-action="Detay" asp-route-id="@satis.Id" class="text-decoration-none">@satis.Arac?.Baslik</a></td>
+                                    <td>@satis.Musteri?.AdSoyad</td>
+                                    <td class="text-end text-nowrap">@Bicim.Para(satis.SatisTutari)</td>
+                                    <td class="text-end text-nowrap fw-semibold @(satis.Kar >= 0 ? "text-success" : "text-danger")">@Bicim.Para(satis.Kar)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <!-- Bekleyen talepler -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Bekleyen Talepler</span>
+                <a asp-controller="Talepler" asp-action="Index" class="small">Tümünü gör</a>
+            </div>
+            @if (Model.BekleyenTalepler.Count == 0)
+            {
+                <div class="card-body text-center text-muted py-4">Bekleyen talep yok.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var talep in Model.BekleyenTalepler)
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between gap-2">
+                                <span class="fw-semibold">@talep.Arac?.Baslik</span>
+                                <span class="badge text-bg-light border">@talep.TalepTipi</span>
+                            </div>
+                            <div class="small text-muted">@talep.Kullanici?.AdSoyad &middot; @Bicim.Tarih(talep.OlusturmaTarihi)</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        <!-- Stoktaki araçların marka dağılımı -->
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">En Çok Stoklu Markalar</div>
+            <div class="card-body">
+                @if (Model.MarkaDagilimi.Count == 0)
+                {
+                    <p class="text-muted text-center mb-0">Stokta araç yok.</p>
+                }
+                @foreach (var marka in Model.MarkaDagilimi)
+                {
+                    var yuzde = marka.Adet * 100 / enCok;
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>@marka.Ad</span>
+                            <span class="text-muted">@marka.Adet araç</span>
+                        </div>
+                        <div class="progress vm-cubuk" role="progressbar" aria-label="@marka.Ad" aria-valuenow="@marka.Adet" aria-valuemin="0" aria-valuemax="@enCok">
+                            <div class="progress-bar" style="width: @(yuzde)%"></div>
+                        </div>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Stok değeri (satış fiyatıyla)</span>
+                    <span class="fw-bold">@Bicim.Para(Model.StokDegeri)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

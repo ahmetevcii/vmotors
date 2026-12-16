@@ -1,0 +1,172 @@
+@model RaporViewModel
+@{
+    ViewData["Title"] = "Satış Raporu";
+    var enYuksekCiro = Model.AylikOzet.Count == 0 ? 1 : Model.AylikOzet.Max(a => a.Ciro);
+    if (enYuksekCiro <= 0) { enYuksekCiro = 1; }
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Satış Raporu</h1>
+        <p class="text-muted mb-0">@Bicim.Tarih(Model.Baslangic) - @Bicim.Tarih(Model.Bitis) arası</p>
+    </div>
+    <button type="button" class="btn btn-outline-dark d-print-none" onclick="window.print()">Yazdır</button>
+</div>
+
+<!-- Tarih aralığı filtresi (GET: seçimler adres çubuğuna yazılır) -->
+<form asp-action="Rapor" method="get" class="card card-body shadow-sm mb-4 d-print-none">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-4 col-lg-3">
+            <label for="baslangic" class="form-label">Başlangıç</label>
+            <input type="date" id="baslangic" name="baslangic" class="form-control" value="@Model.Baslangic.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-sm-4 col-lg-3">
+            <label for="bitis" class="form-label">Bitiş</label>
+            <input type="date" id="bitis" name="bitis" class="form-control" value="@Model.Bitis.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-sm-4 col-lg-3">
+            <button type="submit" class="btn btn-primary">Raporu Getir</button>
+            <a asp-action="Rapor" class="btn btn-outline-secondary">Sıfırla</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Satış Adedi</div>
+            <div class="vm-ozet-deger">@Model.SatisAdedi</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Toplam Ciro</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.ToplamCiro)</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet vm-ozet-yesil h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Toplam Kâr</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.ToplamKar)</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card vm-ozet vm-ozet-sari h-100"><div class="card-body">
+            <div class="vm-ozet-etiket">Satış Başına Ortalama Kâr</div>
+            <div class="vm-ozet-deger vm-ozet-deger-kucuk">@Bicim.Para(Model.OrtalamaKar)</div>
+        </div></div>
+    </div>
+</div>
+
+@if (Model.SatisAdedi == 0)
+{
+    <div class="alert alert-info">Seçilen tarih aralığında satış kaydı bulunamadı.</div>
+}
+else
+{
+    <div class="row g-4 mb-4">
+        <!-- Aylık özet -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Aylık Özet</div>
+                <div class="card-body">
+                    @foreach (var ay in Model.AylikOzet)
+                    {
+                        var yuzde = (int)(ay.Ciro * 100 / enYuksekCiro);
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small">
+                                <span class="fw-semibold">@ay.Ad</span>
+                                <span class="text-muted">@ay.Adet satış &middot; kâr @Bicim.Para(ay.Kar)</span>
+                            </div>
+                            <div class="progress vm-cubuk" role="progressbar" aria-label="@ay.Ad cirosu">
+                                <div class="progress-bar" style="width: @(yuzde)%"></div>
+                            </div>
+                            <div class="small text-end">@Bicim.Para(ay.Ciro)</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Marka bazlı kâr -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Marka Bazlı Kâr</div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Marka</th><th class="text-center">Adet</th><th class="text-end">Kâr</th></tr></thead>
+                        <tbody>
+                            @foreach (var marka in Model.MarkaOzeti)
+                            {
+                                <tr>
+                                    <td>@marka.Ad</td>
+                                    <td class="text-center">@marka.Adet</td>
+                                    <td class="text-end text-nowrap">@Bicim.Para(marka.Kar)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Ödeme tipine göre -->
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Ödeme Tipine Göre</div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Ödeme Tipi</th><th class="text-center">Adet</th><th class="text-end">Ciro</th></tr></thead>
+                        <tbody>
+                            @foreach (var odeme in Model.OdemeOzeti)
+                            {
+                                <tr>
+                                    <td>@odeme.Ad</td>
+                                    <td class="text-center">@odeme.Adet</td>
+                                    <td class="text-end text-nowrap">@Bicim.Para(odeme.Ciro)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dönemdeki satışların listesi -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">Dönemdeki Satışlar</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Araç</th>
+                        <th>Müşteri</th>
+                        <th class="text-end">Alış</th>
+                        <th class="text-end">Satış</th>
+                        <th class="text-end">Kâr</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var satis in Model.Satislar)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Bicim.Tarih(satis.SatisTarihi)</td>
+                            <td>@satis.Arac?.Baslik</td>
+                            <td>@satis.Musteri?.AdSoyad</td>
+                            <td class="text-end text-nowrap">@Bicim.Para(satis.Arac?.AlisFiyati ?? 0)</td>
+                            <td class="text-end text-nowrap">@Bicim.Para(satis.SatisTutari)</td>
+                            <td class="text-end text-nowrap fw-semibold @(satis.Kar >= 0 ? "text-success" : "text-danger")">@Bicim.Para(satis.Kar)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-light fw-bold">
+                        <td colspan="4">Toplam</td>
+                        <td class="text-end text-nowrap">@Bicim.Para(Model.ToplamCiro)</td>
+                        <td class="text-end text-nowrap">@Bicim.Para(Model.ToplamKar)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

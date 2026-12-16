@@ -1,0 +1,34 @@
+Bu klasördeki araç fotoğrafları Wikimedia Commons'tan alınmıştır (commons.wikimedia.org).
+Her fotoğraf kendi sayfasında belirtilen özgür lisansla (çoğunlukla CC BY-SA) yayımlanmıştır;
+fotoğrafçı ve lisans bilgisi için dosya adını Commons'ta aratabilirsiniz.
+
+laferrari.jpg              LaFerrari_in_Beverly_Hills_(14563979888).jpg
+bugatti-chiron.jpg         Bugatti_Chiron_1.jpg
+pagani-huayra.jpg          Pagani,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0023).jpg
+koenigsegg-jesko.jpg       GIMS_2019,_Le_Grand-Saconnex_(GIMS0833).jpg
+ferrari-daytona-sp3.jpg    Ferrari_Daytona_SP3_front_side_at_CF_2022.jpg
+mercedes-amg-one.jpg       Mercedes-AMG_One_at_the_2022_Goodwood_Festival_of_Speed.jpg
+mclaren-senna.jpg          McLaren_Senna_IMG_3279.jpg
+porsche-918.jpg            2015_Porsche_918_Spyder_Platinum_Silver_Metallic_SCD_24.jpg
+lamborghini-revuelto.jpg   Lamborghini_Revuelto_DSC_6985_(cropped).jpg
+rolls-royce-phantom.jpg    2019_Rolls-Royce_Phantom_V12_Automatic_6.75.jpg
+ferrari-purosangue.jpg     Ferrari_Purosangue_DSC_7008.jpg
+ferrari-sf90.jpg           Red_2019_Ferrari_SF90_Stradale_(48264238897)_(cropped).jpg
+rolls-royce-cullinan.jpg   2019_Rolls-Royce_Cullinan_V12_Automatic_6.75_Front.jpg
+rolls-royce-spectre.jpg    2024_Rolls-Royce_Spectre_in_Midnight_Sapphire_over_Silver,_front_left.jpg
+ferrari-812.jpg            2019_Ferrari_812_Superfast_S-A_6.5.jpg
+lamborghini-aventador.jpg  Lamborghini_Aventador_S_(44554).jpg
+mclaren-720s.jpg           2018_McLaren_720S_V8_S-A_4.0.jpg
+porsche-911-gt3.jpg        Porsche_992_GT3_1X7A0323.jpg
+aston-martin-dbs.jpg       2018_Aston_Martin_DBS_Superleggera_V12_Automatic_5.2_Front.jpg
+audi-r8.jpg                2020_Audi_R8_V10_5.2_Front.jpg
+rolls-royce-dawn.jpg       2019_Rolls-Royce_Dawn_V12_Automatic_6.6.jpg
+
+Galeriye sonradan eklenen araçlar (hepsi CC BY-SA 4.0):
+aston-martin-valkyrie.jpg        Aston_Martin_Valkyrie,_TC_24,_Essen_(TCE42947).jpg — Matti Blume
+ford-gt.jpg                      2017_Ford_GT_(94302).jpg — Calreyn88
+lamborghini-urus.jpg             Lamborghini_Urus_Performante_1X7A7426.jpg — Alexander-93
+ferrari-296-gtb.jpg              Ferrari_296_GTB_DSC_6997.jpg — Alexander Migl
+bentley-continental-gt-speed.jpg Bentley_Continental_GT_(4th_gen.)_DSC_6978.jpg — Alexander Migl
+mercedes-amg-g63.jpg             Mercedes-AMG_G_63_W465_(54904411961).jpg — Alexandre Prevot
+porsche-taycan.jpg               2020_Porsche_Taycan_Turbo_S_(21742).jpg — Calreyn88

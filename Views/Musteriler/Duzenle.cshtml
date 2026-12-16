@@ -1,0 +1,25 @@
+@model Musteri
+@{
+    ViewData["Title"] = "Müşteri Düzenle";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Müşteriler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Düzenle</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Müşteri Bilgilerini Güncelle</div>
+    <div class="card-body">
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" class="needs-validation" novalidate>
+            <partial name="_Form" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>

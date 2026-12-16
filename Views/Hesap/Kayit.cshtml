@@ -1,0 +1,75 @@
+@model KayitViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<a asp-controller="Home" asp-action="Index" class="vm-siteye-don"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Siteye dön</a>
+
+<div>
+    <div>
+        <div class="card vm-giris-kart">
+            <div class="card-body p-4 p-md-5">
+                <div class="mb-4">
+                    <img src="~/img/logo.svg" alt="VMotors" width="56" height="56" class="mb-2" />
+                    <h1 class="h3 fw-bold mb-1">Yeni Hesap Oluştur</h1>
+                    <p class="text-muted mb-0">Araçları inceleyin, test sürüşü ve satın alma talebi oluşturun.</p>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.DonusAdresi))
+                {
+                    <div class="alert alert-warning small">
+                        Talep oluşturmak için önce hesap açın. Kayıttan sonra baktığınız aracın talep formu açılır.
+                    </div>
+                }
+
+                <form asp-action="Kayit" method="post" class="needs-validation" novalidate>
+                    <input type="hidden" asp-for="DonusAdresi" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AdSoyad" class="form-label"></label>
+                        <input asp-for="AdSoyad" class="form-control" required minlength="3" maxlength="60" autofocus />
+                        <div class="invalid-feedback">Ad soyad en az 3 karakter olmalıdır.</div>
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" type="email" class="form-control" required />
+                            <div class="invalid-feedback">Geçerli bir e-posta adresi giriniz.</div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Telefon" class="form-label"></label>
+                            <input asp-for="Telefon" type="tel" class="form-control" placeholder="05xx xxx xx xx" pattern="[0-9 +\(\)\-]{10,20}" />
+                            <div class="invalid-feedback">En az 10 rakam giriniz.</div>
+                            <span asp-validation-for="Telefon" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" type="password" class="form-control" required minlength="6" />
+                            <div class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+                            <span asp-validation-for="Sifre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <input asp-for="SifreTekrar" type="password" class="form-control js-sifre-tekrar" data-asil="Sifre" required />
+                            <div class="invalid-feedback">Şifreler birbiriyle aynı olmalıdır.</div>
+                            <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">Kayıt Ol</button>
+                </form>
+
+                <p class="mt-3 mb-0 small">
+                    Zaten hesabınız var mı? <a asp-action="Giris" asp-route-returnUrl="@Model.DonusAdresi">Giriş yapın</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
