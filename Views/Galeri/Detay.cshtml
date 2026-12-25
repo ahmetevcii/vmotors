@@ -88,12 +88,12 @@
                 }
                 else if (!girisYapti)
                 {
-                    <!-- ZİYARETÇİ: butonlar kayıt sayfasına gider; kayıttan sonra doğrudan talep formu açılır -->
-                    <p class="text-muted">Talep oluşturmak için ücretsiz hesap açın. Kayıttan sonra bu aracın talep formuna dönersiniz.</p>
+                    <!-- ZİYARETÇİ: butonlar doğrudan talep formunu açar; ziyaretçi için otomatik misafir hesap açılır -->
+                    <p class="text-muted">Hesap açmadan talep bırakabilirsiniz: talebiniz misafir olarak kaydedilir. İsterseniz daha sonra kayıt olun.</p>
                     <div class="d-grid gap-2">
-                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = Sabitler.TestSurusu }) })" class="btn btn-primary">Test Sürüşü Talep Et</a>
-                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = Sabitler.SatinAlma }) })" class="btn btn-outline-primary">Satın Alma Talebi Oluştur</a>
-                        <a href="@Url.Action("Kayit", "Hesap", new { returnUrl = Url.Action("Olustur", "Taleplerim", new { aracId = Model.Id, tip = "Fiyat Teklifi" }) })" class="btn btn-outline-secondary">Fiyat Teklifi İste</a>
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="@Sabitler.TestSurusu" class="btn btn-primary">Test Sürüşü Talep Et</a>
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="@Sabitler.SatinAlma" class="btn btn-outline-primary">Satın Alma Talebi Oluştur</a>
+                        <a asp-controller="Taleplerim" asp-action="Olustur" asp-route-aracId="@Model.Id" asp-route-tip="Fiyat Teklifi" class="btn btn-outline-secondary">Fiyat Teklifi İste</a>
                     </div>
                     <p class="small mt-3 mb-0">
                         Hesabınız var mı?

@@ -17,7 +17,7 @@
             <a asp-controller="Galeri" asp-action="Index" class="btn btn-primary btn-lg px-4">Araçları incele</a>
             @if (!girisYapti)
             {
-                <a asp-controller="Hesap" asp-action="Kayit" class="vm-kesfet vm-kesfet-buyuk">Kayıt ol</a>
+                <a asp-controller="Home" asp-action="Panelim" class="vm-kesfet vm-kesfet-buyuk">Misafir olarak devam et</a>
             }
         </div>
     </div>
@@ -93,11 +93,12 @@
         @if (!girisYapti)
         {
             <div>
-                <h2>Beğendiğiniz aracı ayırtmak için hesap açın</h2>
-                <p class="mb-0">Kayıt bir dakikadan kısa sürer; talepleriniz ve yanıtları tek sayfada toplanır.</p>
+                <h2>Hesap açmadan da talep bırakabilirsiniz</h2>
+                <p class="mb-0">Misafir olarak devam edin, talepleriniz kaydedilir. İsterseniz daha sonra kayıt olup hesabınızı kalıcı yapın.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg px-4">Kayıt ol</a>
+                <a asp-controller="Home" asp-action="Panelim" class="btn btn-primary btn-lg px-4">Misafir olarak devam et</a>
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-secondary btn-lg px-4">Kayıt ol</a>
                 <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-secondary btn-lg px-4">Giriş yap</a>
             </div>
         }

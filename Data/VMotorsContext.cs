@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VMotors.Models;
 
@@ -7,7 +8,7 @@ namespace VMotors.Data;
 /// Veritabanı ile C# sınıfları arasındaki köprü (Entity Framework Core).
 /// Her DbSet veritabanında bir tabloya karşılık gelir.
 /// </summary>
-public class VMotorsContext : DbContext
+public class VMotorsContext : DbContext, IDataProtectionKeyContext
 {
     public VMotorsContext(DbContextOptions<VMotorsContext> secenekler) : base(secenekler)
     {
@@ -19,6 +20,9 @@ public class VMotorsContext : DbContext
     public DbSet<Satis> Satislar => Set<Satis>();
     public DbSet<Talep> Talepler => Set<Talep>();
     public DbSet<Bildirim> Bildirimler => Set<Bildirim>();
+
+    // Oturum çerezlerinin şifreleme anahtarları (sadece canlı sunucuda kullanılır)
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder ayarlar)
     {

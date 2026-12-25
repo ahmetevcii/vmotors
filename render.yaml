@@ -1,0 +1,16 @@
+# Render "Blueprint": depoyu Render'a bağlayınca bu ayarlarla ücretsiz bir web servisi kurulur.
+services:
+  - type: web
+    name: vmotors
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8080"
+      # Kalıcı veritabanı (ör. Neon ücretsiz PostgreSQL) bağlantı adresi: postgresql://...
+      # Render kurulum sırasında bu değeri sorar. Boş bırakılırsa site SQLite ile çalışır
+      # ama sunucu her yeniden başladığında veriler örnek verilere döner.
+      - key: DATABASE_URL
+        sync: false

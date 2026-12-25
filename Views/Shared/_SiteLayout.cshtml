@@ -52,6 +52,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
                         @if (!girisYapti)
                         {
+                            <a asp-controller="Home" asp-action="Panelim" class="btn btn-sm btn-outline-secondary" title="Hesap açmadan kullanın">Misafir olarak devam et</a>
                             <a asp-controller="Hesap" asp-action="Giris" class="btn btn-sm btn-outline-secondary">Giriş Yap</a>
                             <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-sm btn-primary">Kayıt Ol</a>
                         }
@@ -115,6 +116,7 @@
                         <li><a asp-controller="Galeri" asp-action="Index">Araçlar</a></li>
                         @if (!girisYapti)
                         {
+                            <li><a asp-controller="Home" asp-action="Panelim">Misafir olarak devam et</a></li>
                             <li><a asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a></li>
                             <li><a asp-controller="Hesap" asp-action="Giris">Giriş Yap</a></li>
                         }

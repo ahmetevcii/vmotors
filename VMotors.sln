@@ -5,6 +5,231 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VMotors", "VMotors.csproj", "{63B01282-E105-4FB0-B109-C00EA4FE3B26}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1 - ALKIN · Giriş, roller, kullanıcılar + talep yanıtlama", "1 - ALKIN · Giriş, roller, kullanıcılar + talep yanıtlama", "{341C04D9-C965-4355-A09D-1F08C6D00BCC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01 Giriş sayfası (Hesap-Giris) · çerez, OturumAc", "01 Giriş sayfası (Hesap-Giris) · çerez, OturumAc", "{634DD391-3A8C-4268-B300-80F8366061F3}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\HesapController.cs = Controllers\HesapController.cs
+		Views\Hesap\Giris.cshtml = Views\Hesap\Giris.cshtml
+		Program.cs = Program.cs
+		wwwroot\js\site.js = wwwroot\js\site.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02 Kayıt (sunucu tarafı) · rol her zaman Kullanıcı", "02 Kayıt (sunucu tarafı) · rol her zaman Kullanıcı", "{B7637A58-3D2E-4CB4-9FF6-59F54065054B}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\HesapController.cs = Controllers\HesapController.cs
+		Models\ViewModels.cs = Models\ViewModels.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03 Erişim Engellendi sayfası · [Authorize(Roles)]", "03 Erişim Engellendi sayfası · [Authorize(Roles)]", "{126A3818-3523-4819-8F6C-8DBEA058DDE1}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\KullanicilarController.cs = Controllers\KullanicilarController.cs
+		Views\Hesap\ErisimEngellendi.cshtml = Views\Hesap\ErisimEngellendi.cshtml
+		Models\Kullanici.cs = Models\Kullanici.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04 Şifre · hash (ekranda görünmez)", "04 Şifre · hash (ekranda görünmez)", "{C6FAE1F0-33CD-42F8-B098-B5A4DE62B8D8}"
+	ProjectSection(SolutionItems) = preProject
+		Helpers\SifreYardimcisi.cs = Helpers\SifreYardimcisi.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "05 Kullanıcılar sayfası · son admin kuralı", "05 Kullanıcılar sayfası · son admin kuralı", "{5C4830CE-6C48-4DC4-9F6F-7BD3FAC11A3F}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\KullanicilarController.cs = Controllers\KullanicilarController.cs
+		Views\Kullanicilar\Index.cshtml = Views\Kullanicilar\Index.cshtml
+		Views\Kullanicilar\Ekle.cshtml = Views\Kullanicilar\Ekle.cshtml
+		Views\Kullanicilar\Duzenle.cshtml = Views\Kullanicilar\Duzenle.cshtml
+		Views\Kullanicilar\_Form.cshtml = Views\Kullanicilar\_Form.cshtml
+		Helpers\Bicim.cs = Helpers\Bicim.cs
+		Views\Shared\_Layout.cshtml = Views\Shared\_Layout.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "05 Sol menü · role göre değişir", "05 Sol menü · role göre değişir", "{28551967-2ABA-4DBC-ACDD-84F70B73D9B6}"
+	ProjectSection(SolutionItems) = preProject
+		Views\Shared\_Layout.cshtml = Views\Shared\_Layout.cshtml
+		Helpers\Bicim.cs = Helpers\Bicim.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "06 Profilim sayfası", "06 Profilim sayfası", "{140AD8F2-3105-4145-8B20-51B27EC1610C}"
+	ProjectSection(SolutionItems) = preProject
+		Views\Hesap\Profil.cshtml = Views\Hesap\Profil.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2 - OSMAN · Araç yönetimi, galeri ve araç detayı", "2 - OSMAN · Araç yönetimi, galeri ve araç detayı", "{D57A585E-C0E7-441E-95DE-19B83A0F9C09}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01 Araç formu kuralları · kırmızı hata yazıları", "01 Araç formu kuralları · kırmızı hata yazıları", "{A16C2722-797D-46FC-B664-93989504E5A7}"
+	ProjectSection(SolutionItems) = preProject
+		Models\Arac.cs = Models\Arac.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02 Araçlar sayfası · arama, filtre, tablo", "02 Araçlar sayfası · arama, filtre, tablo", "{4A9A53FA-9D19-4F78-9467-95CB11909495}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\AraclarController.cs = Controllers\AraclarController.cs
+		Views\Araclar\Index.cshtml = Views\Araclar\Index.cshtml
+		Helpers\Arama.cs = Helpers\Arama.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03 Araç Ekle, Düzenle, Detay sayfaları · Satıldı kuralı", "03 Araç Ekle, Düzenle, Detay sayfaları · Satıldı kuralı", "{5F60C00E-8854-4055-9846-F37BFF12A704}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\AraclarController.cs = Controllers\AraclarController.cs
+		Views\Araclar\Ekle.cshtml = Views\Araclar\Ekle.cshtml
+		Views\Araclar\Duzenle.cshtml = Views\Araclar\Duzenle.cshtml
+		Views\Araclar\Detay.cshtml = Views\Araclar\Detay.cshtml
+		Views\Araclar\_Form.cshtml = Views\Araclar\_Form.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04 Durum rozetleri · Stokta, Rezerve, Satıldı", "04 Durum rozetleri · Stokta, Rezerve, Satıldı", "{016AD14D-5A1B-4D8E-97BA-BAD289254B8E}"
+	ProjectSection(SolutionItems) = preProject
+		Helpers\Bicim.cs = Helpers\Bicim.cs
+		Models\Sabitler.cs = Models\Sabitler.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02 Ana sayfa · karşılama, öne çıkanlar, markalar", "02 Ana sayfa · karşılama, öne çıkanlar, markalar", "{BE15B434-0B07-40D1-BB42-9B978E993F98}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\HomeController.cs = Controllers\HomeController.cs
+		Views\Home\Index.cshtml = Views\Home\Index.cshtml
+		Views\Shared\_AracResmi.cshtml = Views\Shared\_AracResmi.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "05 Galeri ve araç detay sayfası", "05 Galeri ve araç detay sayfası", "{BA95712D-E21B-4AFE-BC36-2A1EF3F93B4D}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\GaleriController.cs = Controllers\GaleriController.cs
+		Views\Galeri\Index.cshtml = Views\Galeri\Index.cshtml
+		Views\Galeri\Detay.cshtml = Views\Galeri\Detay.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03 Üst menü ve alt bilgi · _SiteLayout", "03 Üst menü ve alt bilgi · _SiteLayout", "{13CECF17-416B-4609-82C7-12D26AC42D18}"
+	ProjectSection(SolutionItems) = preProject
+		Views\Shared\_SiteLayout.cshtml = Views\Shared\_SiteLayout.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04 Renkler ve görünüm · site.css (satır 55)", "04 Renkler ve görünüm · site.css (satır 55)", "{DA20A098-EEDF-4AEC-8A53-DB1491F3C4FE}"
+	ProjectSection(SolutionItems) = preProject
+		wwwroot\css\site.css = wwwroot\css\site.css
+		wwwroot\fonts\bodoni-moda-latin.woff2 = wwwroot\fonts\bodoni-moda-latin.woff2
+		wwwroot\lib\bootstrap\css\bootstrap.min.css = wwwroot\lib\bootstrap\css\bootstrap.min.css
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "06 Canlı beklenen kâr, fotoğraf yükleme · site.js", "06 Canlı beklenen kâr, fotoğraf yükleme · site.js", "{B91C8D3D-1CD9-4616-8D7B-A58C16B0CBBD}"
+	ProjectSection(SolutionItems) = preProject
+		wwwroot\js\site.js = wwwroot\js\site.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3 - AHMET · Satış ve kâr", "3 - AHMET · Satış ve kâr", "{CF8DB4DB-B5FE-4F62-8D54-E9FD89107DE2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01 Müşteriler sayfası · telefon kuralı", "01 Müşteriler sayfası · telefon kuralı", "{641DF44F-D22A-4FAD-9333-A01F2AFB8723}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\MusterilerController.cs = Controllers\MusterilerController.cs
+		Models\Musteri.cs = Models\Musteri.cs
+		Views\Musteriler\Index.cshtml = Views\Musteriler\Index.cshtml
+		Views\Musteriler\Ekle.cshtml = Views\Musteriler\Ekle.cshtml
+		Views\Musteriler\Duzenle.cshtml = Views\Musteriler\Duzenle.cshtml
+		Views\Musteriler\Detay.cshtml = Views\Musteriler\Detay.cshtml
+		Views\Musteriler\_Form.cshtml = Views\Musteriler\_Form.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01 Satışlar sayfası · kâr-zarar sütunu, toplam", "01 Satışlar sayfası · kâr-zarar sütunu, toplam", "{A99A36F9-ED37-4A7A-8791-3057E187676A}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\SatislarController.cs = Controllers\SatislarController.cs
+		Views\Satislar\Index.cshtml = Views\Satislar\Index.cshtml
+		Views\Satislar\Ekle.cshtml = Views\Satislar\Ekle.cshtml
+		Views\Satislar\Duzenle.cshtml = Views\Satislar\Duzenle.cshtml
+		Views\Satislar\Detay.cshtml = Views\Satislar\Detay.cshtml
+		Views\Satislar\_Form.cshtml = Views\Satislar\_Form.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02 Kâr hesabı · yeşil kâr, kırmızı zarar", "02 Kâr hesabı · yeşil kâr, kırmızı zarar", "{D0EA0AAD-0394-4511-9FD0-22CB2606B8FF}"
+	ProjectSection(SolutionItems) = preProject
+		Models\Satis.cs = Models\Satis.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "07 Talepler sayfası · Yanıtla, Satışa Çevir", "07 Talepler sayfası · Yanıtla, Satışa Çevir", "{1D46A898-A707-40F7-BC56-528013AC5A6F}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\TaleplerController.cs = Controllers\TaleplerController.cs
+		Views\Talepler\Index.cshtml = Views\Talepler\Index.cshtml
+		Models\Talep.cs = Models\Talep.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03 Satış formundaki canlı kâr kutusu · site.js", "03 Satış formundaki canlı kâr kutusu · site.js", "{74653BA5-F265-4EA1-89CD-A5819153D1EE}"
+	ProjectSection(SolutionItems) = preProject
+		wwwroot\js\site.js = wwwroot\js\site.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "08 Açılır listeler (Seçiniz kutuları) · Sabitler", "08 Açılır listeler (Seçiniz kutuları) · Sabitler", "{7068009A-DAED-4276-9698-6C54B9F88E34}"
+	ProjectSection(SolutionItems) = preProject
+		Models\Sabitler.cs = Models\Sabitler.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4 - MEHMETHAN · Veritabanı, panel, rapor + kayıt ve Taleplerim", "4 - MEHMETHAN · Veritabanı, panel, rapor + kayıt ve Taleplerim", "{9516649C-4B55-4C7A-9A2C-B6A0BA68734E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01 Veritabanı · vmotors.db (ekranda görünmez)", "01 Veritabanı · vmotors.db (ekranda görünmez)", "{877E8C95-1421-4E8C-8360-5C43C6A7C003}"
+	ProjectSection(SolutionItems) = preProject
+		appsettings.json = appsettings.json
+		Program.cs = Program.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02 Tablolar ve ilişkiler · silinemedi mesajları", "02 Tablolar ve ilişkiler · silinemedi mesajları", "{7F658E7B-B814-4A23-9B29-C16016EF13EE}"
+	ProjectSection(SolutionItems) = preProject
+		Data\VMotorsContext.cs = Data\VMotorsContext.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03 Örnek veriler · sitedeki hazır kayıtlar", "03 Örnek veriler · sitedeki hazır kayıtlar", "{27D2C2D9-2CD8-453C-A1F8-7AF19E7F5DC4}"
+	ProjectSection(SolutionItems) = preProject
+		Data\OrnekVeri.cs = Data\OrnekVeri.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04 Yönetim Paneli, Satış Raporu, Bildirimler", "04 Yönetim Paneli, Satış Raporu, Bildirimler", "{24CAA930-97FE-405C-A4A7-E4ECAAE2F94D}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\PanelController.cs = Controllers\PanelController.cs
+		Views\Panel\Index.cshtml = Views\Panel\Index.cshtml
+		Views\Panel\Rapor.cshtml = Views\Panel\Rapor.cshtml
+		Controllers\BildirimlerController.cs = Controllers\BildirimlerController.cs
+		Models\Bildirim.cs = Models\Bildirim.cs
+		Helpers\BildirimYardimcisi.cs = Helpers\BildirimYardimcisi.cs
+		Views\Bildirimler\Index.cshtml = Views\Bildirimler\Index.cshtml
+		Views\Shared\_Layout.cshtml = Views\Shared\_Layout.cshtml
+		wwwroot\js\site.js = wwwroot\js\site.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "05 ViewModel ve para biçimi (₺)", "05 ViewModel ve para biçimi (₺)", "{584E5947-3B3B-4BB5-A5A1-A3A13D1029D2}"
+	ProjectSection(SolutionItems) = preProject
+		Models\ViewModels.cs = Models\ViewModels.cs
+		Helpers\Bicim.cs = Helpers\Bicim.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "06 Kayıt sayfası · returnUrl", "06 Kayıt sayfası · returnUrl", "{61F0322E-2D3C-4F1A-BC32-9EBF4B02A04E}"
+	ProjectSection(SolutionItems) = preProject
+		Views\Hesap\Kayit.cshtml = Views\Hesap\Kayit.cshtml
+		Views\Galeri\Detay.cshtml = Views\Galeri\Detay.cshtml
+		Controllers\HesapController.cs = Controllers\HesapController.cs
+		Helpers\SifreYardimcisi.cs = Helpers\SifreYardimcisi.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "07 Taleplerim sayfası · sadece kendi talebi", "07 Taleplerim sayfası · sadece kendi talebi", "{35F03E3E-4AC5-4E54-B204-0E9B841979FC}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\TaleplerimController.cs = Controllers\TaleplerimController.cs
+		Views\Taleplerim\Index.cshtml = Views\Taleplerim\Index.cshtml
+		Views\Taleplerim\Olustur.cshtml = Views\Taleplerim\Olustur.cshtml
+		Views\Taleplerim\_Form.cshtml = Views\Taleplerim\_Form.cshtml
+		Views\Taleplerim\Duzenle.cshtml = Views\Taleplerim\Duzenle.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "06 Panelim sayfası", "06 Panelim sayfası", "{4DA71646-74BA-4A90-9826-A97DB23333F4}"
+	ProjectSection(SolutionItems) = preProject
+		Controllers\HomeController.cs = Controllers\HomeController.cs
+		Views\Home\Panelim.cshtml = Views\Home\Panelim.cshtml
+		Models\ViewModels.cs = Models\ViewModels.cs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "07 Silme onay penceresi, form kontrolü · site.js", "07 Silme onay penceresi, form kontrolü · site.js", "{1E8D07CE-ACC7-4FBF-9E5C-2CD385B7D103}"
+	ProjectSection(SolutionItems) = preProject
+		wwwroot\js\site.js = wwwroot\js\site.js
+		Views\Shared\_Layout.cshtml = Views\Shared\_Layout.cshtml
+		Views\Shared\_Mesajlar.cshtml = Views\Shared\_Mesajlar.cshtml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "5 - TUNA · Müşteriler, menüler ve sitenin görünümü", "5 - TUNA · Müşteriler, menüler ve sitenin görünümü", "{43E9DFCD-851E-43EE-945D-F7304C6EAEFB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +243,38 @@ Global
 		{63B01282-E105-4FB0-B109-C00EA4FE3B26}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{63B01282-E105-4FB0-B109-C00EA4FE3B26}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{63B01282-E105-4FB0-B109-C00EA4FE3B26}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{634DD391-3A8C-4268-B300-80F8366061F3} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{B7637A58-3D2E-4CB4-9FF6-59F54065054B} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{126A3818-3523-4819-8F6C-8DBEA058DDE1} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{C6FAE1F0-33CD-42F8-B098-B5A4DE62B8D8} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{5C4830CE-6C48-4DC4-9F6F-7BD3FAC11A3F} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{28551967-2ABA-4DBC-ACDD-84F70B73D9B6} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{140AD8F2-3105-4145-8B20-51B27EC1610C} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{A16C2722-797D-46FC-B664-93989504E5A7} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{4A9A53FA-9D19-4F78-9467-95CB11909495} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{5F60C00E-8854-4055-9846-F37BFF12A704} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{016AD14D-5A1B-4D8E-97BA-BAD289254B8E} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{BE15B434-0B07-40D1-BB42-9B978E993F98} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{BA95712D-E21B-4AFE-BC36-2A1EF3F93B4D} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{13CECF17-416B-4609-82C7-12D26AC42D18} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{DA20A098-EEDF-4AEC-8A53-DB1491F3C4FE} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{B91C8D3D-1CD9-4616-8D7B-A58C16B0CBBD} = {D57A585E-C0E7-441E-95DE-19B83A0F9C09}
+		{641DF44F-D22A-4FAD-9333-A01F2AFB8723} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{A99A36F9-ED37-4A7A-8791-3057E187676A} = {CF8DB4DB-B5FE-4F62-8D54-E9FD89107DE2}
+		{D0EA0AAD-0394-4511-9FD0-22CB2606B8FF} = {CF8DB4DB-B5FE-4F62-8D54-E9FD89107DE2}
+		{1D46A898-A707-40F7-BC56-528013AC5A6F} = {341C04D9-C965-4355-A09D-1F08C6D00BCC}
+		{74653BA5-F265-4EA1-89CD-A5819153D1EE} = {CF8DB4DB-B5FE-4F62-8D54-E9FD89107DE2}
+		{7068009A-DAED-4276-9698-6C54B9F88E34} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{877E8C95-1421-4E8C-8360-5C43C6A7C003} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{7F658E7B-B814-4A23-9B29-C16016EF13EE} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{27D2C2D9-2CD8-453C-A1F8-7AF19E7F5DC4} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{24CAA930-97FE-405C-A4A7-E4ECAAE2F94D} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{584E5947-3B3B-4BB5-A5A1-A3A13D1029D2} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{61F0322E-2D3C-4F1A-BC32-9EBF4B02A04E} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{35F03E3E-4AC5-4E54-B204-0E9B841979FC} = {9516649C-4B55-4C7A-9A2C-B6A0BA68734E}
+		{4DA71646-74BA-4A90-9826-A97DB23333F4} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
+		{1E8D07CE-ACC7-4FBF-9E5C-2CD385B7D103} = {43E9DFCD-851E-43EE-945D-F7304C6EAEFB}
 	EndGlobalSection
 EndGlobal

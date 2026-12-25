@@ -25,7 +25,8 @@ public class HesapController : Controller
     [HttpGet]
     public IActionResult Giris(string? returnUrl = null)
     {
-        if (User.Identity?.IsAuthenticated == true)
+        // Misafir kullanıcı da kendi hesabıyla giriş yapabilsin diye formu görebilir.
+        if (User.Identity?.IsAuthenticated == true && !MisafirYardimcisi.MisafirMi(User))
         {
             return RedirectToAction("Panelim", "Home");
         }
@@ -67,10 +68,12 @@ public class HesapController : Controller
     [HttpGet]
     public IActionResult Kayit(string? returnUrl = null)
     {
-        if (User.Identity?.IsAuthenticated == true)
+        // Misafir kullanıcı kayıt olunca hesabı kalıcı hesaba çevrilir (talepleri korunur).
+        if (User.Identity?.IsAuthenticated == true && !MisafirYardimcisi.MisafirMi(User))
         {
             return RedirectToAction("Panelim", "Home");
         }
+        ViewBag.Misafir = MisafirYardimcisi.MisafirMi(User);
         // Siteden "Talep Et" butonuyla gelindiyse kayıttan sonra o sayfaya dönülür.
         return View(new KayitViewModel { DonusAdresi = returnUrl });
     }
@@ -89,7 +92,35 @@ public class HesapController : Controller
 
         if (!ModelState.IsValid)
         {
+            ViewBag.Misafir = MisafirYardimcisi.MisafirMi(User);
             return View(model);
+        }
+
+        // Misafir olarak kullanan kişi kayıt olursa yeni hesap açılmaz; misafir hesabı
+        // kalıcı hesaba çevrilir. Böylece misafirken oluşturduğu talepler kaybolmaz.
+        if (User.Identity?.IsAuthenticated == true && MisafirYardimcisi.MisafirMi(User)
+            && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var misafirId))
+        {
+            var misafir = await _db.Kullanicilar.FirstOrDefaultAsync(k => k.Id == misafirId);
+            if (misafir != null)
+            {
+                misafir.AdSoyad = model.AdSoyad.Trim();
+                misafir.Email = email;
+                misafir.Telefon = model.Telefon?.Trim();
+                misafir.SifreHash = SifreYardimcisi.Hashle(model.Sifre);
+                BildirimYardimcisi.Ekle(_db, "Yeni üye",
+                    $"{misafir.AdSoyad} ({misafir.Email}) misafir hesabını kalıcı hesaba çevirdi.",
+                    Url.Action("Index", "Kullanicilar"));
+                await _db.SaveChangesAsync();
+
+                await OturumAc(misafir, false);
+                TempData["Basari"] = "Hesabınız kaydedildi. Misafirken oluşturduğunuz talepler hesabınızda duruyor.";
+                if (!string.IsNullOrEmpty(model.DonusAdresi) && Url.IsLocalUrl(model.DonusAdresi))
+                {
+                    return Redirect(model.DonusAdresi);
+                }
+                return RedirectToAction("Panelim", "Home");
+            }
         }
 
         var kullanici = new Kullanici

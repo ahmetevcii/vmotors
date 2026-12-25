@@ -15,6 +15,7 @@
     var adminMi = User.IsInRole(Roller.Admin);
     var ad = User.Identity?.Name ?? "";
     var basHarf = ad.Length > 0 ? ad.Substring(0, 1).ToUpper() : "?";
+    var misafirMi = VMotors.Helpers.MisafirYardimcisi.MisafirMi(User);
 
     // Admin için okunmamış bildirim sayısı (menüdeki rozet). site.js bunu 10 saniyede bir günceller.
     var okunmamisBildirim = adminMi ? await Db.Bildirimler.CountAsync(b => !b.Okundu) : 0;
@@ -109,7 +110,7 @@
                             <span class="vm-avatar vm-avatar-kucuk">@basHarf</span>
                             <span>
                                 <span class="vm-hesap-ad d-block">@ad</span>
-                                <span class="@(adminMi ? "vm-rozet-admin" : "vm-rozet-kullanici")">@(adminMi ? "Admin" : "Kullanıcı")</span>
+                                <span class="@(adminMi ? "vm-rozet-admin" : "vm-rozet-kullanici")">@(adminMi ? "Admin" : misafirMi ? "Misafir" : "Kullanıcı")</span>
                             </span>
                         </a>
                         <form asp-controller="Hesap" asp-action="Cikis" method="post" class="mt-2">
@@ -124,6 +125,15 @@
             <div class="vm-icerik">
                 <main>
                     <partial name="_Mesajlar" />
+                    @if (misafirMi)
+                    {
+                        <!-- Misafir kullanıcıya hesabını kalıcı yapma hatırlatması -->
+                        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 small">
+                            <span class="me-auto">Misafir olarak kullanıyorsunuz. Talepleriniz bu tarayıcıda saklanır; başka cihazdan erişmek ve galerinin size ulaşabilmesi için hesabınızı kaydedin.</span>
+                            <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-sm btn-primary">Hesabımı kaydet</a>
+                            <a asp-controller="Hesap" asp-action="Giris" class="btn btn-sm btn-outline-secondary">Giriş yap</a>
+                        </div>
+                    }
                     @RenderBody()
                 </main>
 

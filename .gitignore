@@ -10,3 +10,6 @@ obj/
 
 # User-uploaded images (created while testing the app)
 wwwroot/img/araclar/yuklenen/
+
+# Claude ile hazırlanan sunum dosyaları (GitHub'a gitmesin)
+Claude outputs/

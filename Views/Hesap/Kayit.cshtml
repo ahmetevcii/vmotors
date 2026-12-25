@@ -15,7 +15,13 @@
                     <p class="text-muted mb-0">Araçları inceleyin, test sürüşü ve satın alma talebi oluşturun.</p>
                 </div>
 
-                @if (!string.IsNullOrEmpty(Model.DonusAdresi))
+                @if (ViewBag.Misafir == true)
+                {
+                    <div class="alert alert-info small">
+                        Şu an misafir olarak kullanıyorsunuz. Kayıt olunca misafirken oluşturduğunuz talepler yeni hesabınıza taşınır.
+                    </div>
+                }
+                else if (!string.IsNullOrEmpty(Model.DonusAdresi))
                 {
                     <div class="alert alert-warning small">
                         Talep oluşturmak için önce hesap açın. Kayıttan sonra baktığınız aracın talep formu açılır.

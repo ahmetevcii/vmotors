@@ -2,11 +2,19 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VMotors.Data;
+using VMotors.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Canlı sunucuda (Render) DATABASE_URL tanımlıysa kalıcı PostgreSQL veritabanı kullanılır;
+// bilgisayarda çalışırken her zamanki gibi vmotors.db (SQLite) dosyası kullanılır.
+var postgresBaglantisi = VeritabaniYardimcisi.PostgresBaglantisi(Environment.GetEnvironmentVariable("DATABASE_URL"));
+// PostgreSQL'de tarihleri SQLite'taki gibi saat dilimi olmadan sakla.
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 // Sayı ve tarih alanları formlardan her bilgisayarda aynı şekilde okunsun diye
 // uygulamanın kültürünü sabitliyoruz. Ekranda gösterirken Bicim sınıfı Türkçe biçim kullanır.
@@ -31,7 +39,21 @@ builder.Services.AddControllersWithViews(secenekler =>
 
 // Veritabanı bağlantısı (bağlantı cümlesi appsettings.json içinde)
 builder.Services.AddDbContext<VMotorsContext>(secenekler =>
-    secenekler.UseSqlite(builder.Configuration.GetConnectionString("VMotors")));
+{
+    if (postgresBaglantisi != null)
+        secenekler.UseNpgsql(postgresBaglantisi);
+    else
+        secenekler.UseSqlite(builder.Configuration.GetConnectionString("VMotors"));
+});
+
+// Canlı sunucuda oturum çerezlerinin anahtarları veritabanında saklanır;
+// böylece sunucu yeniden başlasa da kullanıcıların (misafirler dahil) oturumu düşmez.
+if (postgresBaglantisi != null)
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToDbContext<VMotorsContext>()
+        .SetApplicationName("VMotors");
+}
 
 // Kullanıcı girişi: çerez (cookie) tabanlı kimlik doğrulama
 builder.Services
@@ -48,6 +70,21 @@ builder.Services
         // Böylece admin bir kullanıcıyı silerse ya da rolünü değiştirirse oturumu hemen geçersiz olur.
         secenekler.Events = new CookieAuthenticationEvents
         {
+            // Giriş yapmamış ziyaretçi kullanıcı sayfasına (Panelim, Taleplerim, talep formu) gidince
+            // giriş ekranı yerine onun için misafir hesap açılır ve aynı sayfaya geri döner.
+            OnRedirectToLogin = async baglam =>
+            {
+                if (MisafirYardimcisi.MisafireUygun(baglam.Request))
+                {
+                    var db = baglam.HttpContext.RequestServices.GetRequiredService<VMotorsContext>();
+                    await MisafirYardimcisi.OlusturVeOturumAcAsync(baglam.HttpContext, db);
+                    var istek = baglam.Request;
+                    baglam.Response.Redirect($"{istek.PathBase}{istek.Path}{istek.QueryString}");
+                    return;
+                }
+                baglam.Response.Redirect(baglam.RedirectUri);
+            },
+
             OnValidatePrincipal = async baglam =>
             {
                 var db = baglam.HttpContext.RequestServices.GetRequiredService<VMotorsContext>();
@@ -81,6 +118,7 @@ using (var kapsam = app.Services.CreateScope())
 
     // Bildirimler tablosu projeye sonradan eklendi. EnsureCreated, veritabanı dosyası zaten
     // varsa yeni tablo eklemez; bu yüzden eski vmotors.db dosyalarında tablo burada oluşturulur.
+    if (db.Database.IsSqlite())
     db.Database.ExecuteSqlRaw(@"CREATE TABLE IF NOT EXISTS ""Bildirimler"" (
         ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_Bildirimler"" PRIMARY KEY AUTOINCREMENT,
         ""Tur"" TEXT NOT NULL,
